@@ -1,0 +1,175 @@
+import { useId, useState } from 'react';
+import { api, ApiError } from '../api/client';
+import type { Pause, PauseErrorCode } from '../api/types';
+import { formatDate, t } from '../i18n';
+import { errorMessage } from '../lib/errors';
+import { useApi } from '../lib/useApi';
+import { Modal } from './Modal';
+import { Pill } from './Pill';
+import { ErrorBox, Loading, Notice } from './States';
+
+const CODES: PauseErrorCode[] = ['too_long', 'missing_end', 'self_pause', 'not_allowed', 'missing_reason', 'end_before_start'];
+
+function pauseError(err: unknown, maxDays: number): string {
+  if (err instanceof ApiError) {
+    const code = err.code as PauseErrorCode | undefined;
+    if (code && CODES.includes(code)) return t(`pause.error.${code}`, { max: maxDays });
+    const body = err.body as Record<string, unknown> | null;
+    if (body && typeof body === 'object' && 'starts_on' in body) return t('pause.error.missing_start');
+  }
+  return errorMessage(err);
+}
+
+/** BR-4: a pause needs an end date (≤ max_pause_days) and a reason. Paused people stay visible. */
+export function PauseDialog({
+  userId,
+  name,
+  today,
+  maxDays,
+  onClose,
+  onChanged,
+}: {
+  userId: string;
+  name: string;
+  today: string;
+  maxDays: number;
+  onClose: () => void;
+  onChanged: () => void;
+}) {
+  const pauses = useApi<Pause[]>(`/users/${userId}/pauses/`);
+  const [startsOn, setStartsOn] = useState(today);
+  const [endsOn, setEndsOn] = useState('');
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const ids = { start: useId(), end: useId(), reason: useId(), hint: useId(), err: useId() };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    setSaved(false);
+    try {
+      await api.post(`/users/${userId}/pauses/`, {
+        starts_on: startsOn || null,
+        ends_on: endsOn || null,
+        reason,
+      });
+      setSaved(true);
+      setEndsOn('');
+      setReason('');
+      pauses.reload();
+      onChanged();
+    } catch (err) {
+      setError(pauseError(err, maxDays));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancel = async (p: Pause) => {
+    if (!window.confirm(t('pause.cancelConfirm', { start: formatDate(p.starts_on), end: formatDate(p.ends_on) }))) return;
+    setCancelling(p.id);
+    setError('');
+    try {
+      await api.post(`/pauses/${p.id}/cancel/`);
+      pauses.reload();
+      onChanged();
+    } catch (err) {
+      setError(pauseError(err, maxDays));
+    } finally {
+      setCancelling(null);
+    }
+  };
+
+  const describedBy = error ? ids.err : undefined;
+
+  return (
+    <Modal title={t('pause.title', { name })} onClose={onClose}>
+      <p className="muted">{t('pause.intro', { max: maxDays })}</p>
+      <form className="form" onSubmit={(e) => void submit(e)} noValidate>
+        <div className="form-row">
+          <div className="field">
+            <label htmlFor={ids.start}>{t('pause.startsOn')}</label>
+            <input id={ids.start} type="date" value={startsOn} onChange={(e) => setStartsOn(e.target.value)} aria-describedby={describedBy} />
+          </div>
+          <div className="field">
+            <label htmlFor={ids.end}>{t('pause.endsOn')}</label>
+            <input
+              id={ids.end}
+              type="date"
+              value={endsOn}
+              min={startsOn || undefined}
+              onChange={(e) => setEndsOn(e.target.value)}
+              aria-required="true"
+              aria-describedby={describedBy}
+            />
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor={ids.reason}>{t('pause.reason')}</label>
+          <p className="hint" id={ids.hint}>
+            {t('pause.reasonHint')}
+          </p>
+          <textarea
+            id={ids.reason}
+            rows={3}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            aria-required="true"
+            aria-describedby={[ids.hint, describedBy].filter(Boolean).join(' ')}
+          />
+        </div>
+        {error && (
+          <p className="field-error" id={ids.err} role="alert">
+            {error}
+          </p>
+        )}
+        {saved && <Notice tone="good">{t('pause.saved')}</Notice>}
+        <div className="form-actions">
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? t('pause.submitting') : t('pause.submit')}
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
+            {t('app.close')}
+          </button>
+        </div>
+      </form>
+
+      <h3>{t('pause.existing')}</h3>
+      {pauses.loading && !pauses.data && <Loading />}
+      {pauses.error != null && <ErrorBox error={pauses.error} onRetry={pauses.reload} />}
+      {pauses.data && pauses.data.length === 0 && <p className="muted">{t('pause.none')}</p>}
+      <ul className="pause-list">
+        {pauses.data?.map((p) => {
+          const active = !p.cancelled_at && (!p.ends_on || p.ends_on >= today);
+          return (
+            <li key={p.id} className={p.cancelled_at ? 'is-cancelled' : undefined}>
+              <div>
+                <strong>{t('pause.range', { start: formatDate(p.starts_on, 'long'), end: formatDate(p.ends_on, 'long') })}</strong>
+                <p>{p.reason}</p>
+                <p className="muted">
+                  {t('pause.setBy', { name: p.set_by })}
+                  {p.cancelled_by && <> · {t('pause.cancelledBy', { name: p.cancelled_by })}</>}
+                </p>
+              </div>
+              {p.cancelled_at ? (
+                <Pill tone="neutral" icon="x">
+                  {t('pause.cancelled')}
+                </Pill>
+              ) : (
+                active && (
+                  <button type="button" className="btn btn-secondary btn-sm" disabled={cancelling === p.id} onClick={() => void cancel(p)}>
+                    {t('pause.cancel')}
+                  </button>
+                )
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Modal>
+  );
+}

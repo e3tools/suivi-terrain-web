@@ -1,0 +1,285 @@
+// Shapes returned by the Django API (/api/v1/). Kept narrow to what the dashboard reads.
+
+export type Role =
+  | 'ft'
+  | 'fc'
+  | 'sc'
+  | 'regional_specialist'
+  | 'national_specialist'
+  | 'rdp'
+  | 'admin';
+
+export type DeviceClass = 'issued' | 'personal';
+
+export interface Me {
+  id: string;
+  username: string;
+  full_name: string;
+  role: Role;
+  commune: string | null;
+  region: string | null;
+  supervisor: string | null;
+  device_class: DeviceClass;
+  preferred_language: string;
+}
+
+export type TeamStatus = 'on_track' | 'over_threshold' | 'unverified' | 'paused';
+
+export interface TeamRow {
+  user_id: string;
+  full_name: string;
+  role: Role;
+  days_since: number;
+  last_verified_on: string | null;
+  threshold_days: number | null;
+  flagged: boolean;
+  paused: boolean;
+  paused_until: string | null;
+  verified_last_4_weeks: number;
+  worksites_visited: number;
+  worksites_assigned: number;
+  median_time_on_site_s: number | null;
+  awaiting_review: number;
+  status: TeamStatus;
+}
+
+export interface TeamPresence {
+  today: string;
+  thresholds: Partial<Record<Role, number>>;
+  review_sla_hours: number;
+  stats: {
+    over_threshold: number;
+    awaiting_review: number;
+    oldest_review_at: string | null;
+    worksites_visited_7d: number;
+    active_worksites: number;
+    paused: number;
+    next_resume_on: string | null;
+  };
+  rows: TeamRow[];
+}
+
+export type PauseErrorCode =
+  | 'too_long'
+  | 'missing_end'
+  | 'self_pause'
+  | 'not_allowed'
+  | 'missing_reason'
+  | 'end_before_start';
+
+export interface Pause {
+  id: string;
+  starts_on: string;
+  ends_on: string | null;
+  reason: string;
+  set_by: string;
+  set_at: string;
+  cancelled_at: string | null;
+  cancelled_by: string | null;
+}
+
+export type UnverifiedReason =
+  | 'location_failed'
+  | 'no_checkout'
+  | 'mock_location'
+  | 'no_coordinate'
+  | 'no_photo';
+
+export type FieldReasonCode =
+  | 'battery_died'
+  | 'no_network'
+  | 'forgot'
+  | 'app_closed'
+  | 'no_location_fix'
+  | 'other';
+
+export type VisitState = 'in_progress' | 'verified' | 'unverified' | 'missed';
+export type FlagKind = 'mock_location' | 'impossible_travel' | 'photo_reuse' | 'rotation_repeat';
+
+export interface Visit {
+  id: string;
+  user: { id: string; full_name: string; role: Role; device_class: DeviceClass };
+  worksite: {
+    id: string;
+    name: string;
+    code: string;
+    village: { id: string; name: string };
+    is_high_risk: boolean;
+    has_coordinate: boolean;
+  };
+  state: VisitState;
+  unverified_reason: UnverifiedReason | null;
+  checked_in_at: string;
+  checked_out_at: string | null;
+  time_on_site_s: number | null;
+  checkin: { lat: number | null; lng: number | null; accuracy_m: number | null; distance_m: number | null };
+  checkout: { lat: number; lng: number } | null;
+  is_mock_location: boolean;
+  has_photo: boolean;
+  auto_closed: boolean;
+  status: {
+    works_progress: 'on_schedule' | 'minor_delay' | 'stopped';
+    grievance_raised: boolean;
+    note: string | null;
+    submitted_at: string;
+  } | null;
+  flags: { kind: FlagKind; detail: Record<string, unknown>; raised_at: string }[];
+  field_reason_code: FieldReasonCode | null;
+  field_reason: string | null;
+  field_reason_at: string | null;
+  awaiting_review: boolean;
+  needs_reason: boolean;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  resolution_note: string | null;
+  client_captured_at: string | null;
+  queued_submission: boolean;
+}
+
+export interface VisitEvent {
+  event: string;
+  from_state: string | null;
+  to_state: string | null;
+  reason: string | null;
+  actor: string | null;
+  at: string;
+  note: string | null;
+}
+
+export interface VisitDetail extends Visit {
+  events: VisitEvent[];
+}
+
+export type EntryKind = 'regularity' | 'quota' | 'rotation';
+
+export interface WarningEntry {
+  rank: number;
+  kind: EntryKind;
+  user_id: string;
+  full_name: string;
+  role: Role;
+  threshold_days: number | null;
+  area: string;
+  days_since_last_verified: number | null;
+  delta_days: number | null;
+  supervisor: string | null;
+  detail: Record<string, unknown>;
+}
+
+export interface WarningSummary {
+  week_of: string;
+  period_start: string;
+  period_end: string;
+  generated_at: string;
+  paused_count: number;
+  total_field_staff: number;
+  overdue_high_risk_reviews: number;
+  thresholds: Partial<Record<Role, number>>;
+}
+
+export interface WarningPayload extends WarningSummary {
+  filtered_to_team: boolean;
+  summary: {
+    over_threshold: number;
+    quota_at_risk: number;
+    rotation: number;
+    previous_over_threshold: number | null;
+  };
+  entries: WarningEntry[];
+}
+
+export interface WorksiteFull {
+  id: string;
+  name: string;
+  code: string;
+  village: { id: string; name: string };
+  commune: string;
+  latitude: number | null;
+  longitude: number | null;
+  tolerance_m: number | null;
+  is_high_risk: boolean;
+  status: string;
+  is_provisional: boolean;
+  has_coordinate: boolean;
+}
+
+export interface HighRiskChange {
+  id: string;
+  worksite: WorksiteFull;
+  to_value: boolean;
+  reason: string;
+  proposed_by: string;
+  proposed_at: string;
+  status: 'pending' | 'confirmed' | 'rejected';
+  approved_by: string | null;
+  decided_at: string | null;
+  review_due_on: string | null;
+}
+
+export interface CoordinateCapture {
+  id: string;
+  latitude: number;
+  longitude: number;
+  accuracy_m: number | null;
+  captured_by: string;
+  captured_at: string;
+  visit_id: string | null;
+  has_photo: boolean;
+  status: string;
+}
+
+export interface PendingCoordinates {
+  count: number;
+  worksites_without_coordinate: number;
+  results: { worksite: WorksiteFull; captures: CoordinateCapture[]; spread_m: number }[];
+}
+
+export interface Threshold {
+  role: Role;
+  days: number;
+  launch_value: number;
+  updated_by: string | null;
+  updated_at: string | null;
+}
+
+export interface ProgrammeConfig {
+  timezone: string;
+  working_days: number[];
+  default_tolerance_m: number;
+  max_accuracy_m: number;
+  auto_close_time: string;
+  auto_close_grace_minutes: number;
+  review_sla_hours: number;
+  rotation_window_days: number;
+  max_pause_days: number;
+  impossible_travel_kmh: number;
+  nearby_radius_m: number;
+  warning_weekday: number;
+  warning_time: string;
+  photo_reuse_window_days: number;
+  photo_hash_max_distance: number;
+  national_at_risk_working_days: number;
+  capture_token_ttl_minutes: number;
+  updated_by: string | null;
+  updated_at: string | null;
+}
+
+export interface ConfigChange {
+  key: string;
+  old_value: string;
+  new_value: string;
+  changed_by: string | null;
+  changed_at: string;
+}
+
+export interface Baseline {
+  weeks: string[];
+  rows: {
+    week_ending: string;
+    user_id: string;
+    full_name: string;
+    role: Role;
+    days_since_last_verified: number;
+    paused: boolean;
+  }[];
+}
