@@ -1197,3 +1197,65 @@ textarea:disabled {
   max-width: 15ch;
   line-height: 1.2;
 }
+
+/* ---------- Visit history (person and worksite pages) ---------- */
+.history-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 16px;
+  display: grid;
+  gap: 12px;
+}
+.history-item {
+  display: flex;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.history-photo {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.history-photo:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.history-body {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.history-body p {
+  margin: 0;
+}
+.history-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.history-filter select {
+  min-height: 40px;
+}
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.stat-sub a {
+  font-weight: 500;
+}
+@media (max-width: 600px) {
+  .history-item {
+    flex-direction: column;
+  }
+}

@@ -151,7 +151,7 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
   );
 }
 
-function StatePill({ state }: { state: VisitDetail['state'] }) {
+export function StatePill({ state }: { state: VisitDetail['state'] }) {
   const map = {
     verified: ['good', 'check'],
     unverified: ['warn', 'alertCircle'],

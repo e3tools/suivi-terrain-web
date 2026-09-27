@@ -283,3 +283,67 @@ export interface Baseline {
     paused: boolean;
   }[];
 }
+
+export interface VisitPage {
+  count: number;
+  limit: number;
+  offset: number;
+  results: Visit[];
+}
+
+export interface UserProfile {
+  user: {
+    id: string;
+    username: string;
+    full_name: string;
+    email: string;
+    phone_number: string;
+    role: Role;
+    commune: string | null;
+    region: string | null;
+    supervisor: string | null;
+    supervisor_id: string | null;
+    device_class: DeviceClass;
+    onboarded_on: string;
+    is_active: boolean;
+  };
+  visits: {
+    total: number;
+    verified: number;
+    unverified: number;
+    missed: number;
+    awaiting_review: number;
+    last_visit_at: string | null;
+  };
+  presence: {
+    days_since: number;
+    last_verified_on: string | null;
+    threshold_days: number | null;
+    flagged: boolean;
+    paused: boolean;
+    paused_until: string | null;
+    verified_last_4_weeks: number;
+  } | null;
+  quota: ({ kind: 'regional' | 'national'; status: string } & Record<string, unknown>) | null;
+}
+
+export interface UserWorksite extends WorksiteFull {
+  assigned: boolean;
+  assigned_on: string | null;
+  visits: number;
+  verified: number;
+  last_visit_at: string | null;
+  days_since_last_verified: number | null;
+}
+
+export interface WorksiteDetail {
+  worksite: WorksiteFull & { high_risk_review_due_on: string | null };
+  assigned: { user_id: string; full_name: string; role: Role; assigned_on: string }[];
+  visits: {
+    total: number;
+    verified_last_4_weeks: number;
+    awaiting_review: number;
+    last_verified_at: string | null;
+    days_since_last_verified: number | null;
+  };
+}

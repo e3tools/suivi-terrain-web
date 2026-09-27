@@ -11,9 +11,11 @@ import { FieldRolePage } from './pages/FieldRolePage';
 import { HighRiskPage } from './pages/HighRiskPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PersonPage } from './pages/PersonPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { SupervisionPage } from './pages/SupervisionPage';
 import { WarningPage } from './pages/WarningPage';
+import { WorksitePage } from './pages/WorksitePage';
 
 function Guard({ roles, children }: { roles: Role[]; children: React.ReactNode }) {
   const { user } = useAuth();
@@ -33,6 +35,8 @@ export function App() {
       <Route element={<Layout />}>
         <Route index element={<Navigate to={home} replace />} />
         <Route path="supervision" element={<Guard roles={['sc', 'rdp', 'admin']}><SupervisionPage /></Guard>} />
+        <Route path="equipe/:userId" element={<Guard roles={['sc', 'rdp', 'admin']}><PersonPage /></Guard>} />
+        <Route path="chantiers/:worksiteId" element={<Guard roles={['sc', 'rdp', 'admin']}><WorksitePage /></Guard>} />
         <Route path="alerte" element={<Guard roles={['sc', 'rdp', 'admin']}><WarningPage /></Guard>} />
         <Route path="revue" element={<Guard roles={['rdp', 'admin']}><ReviewPage /></Guard>} />
         <Route path="risque-eleve" element={<Guard roles={['rdp', 'admin']}><HighRiskPage /></Guard>} />

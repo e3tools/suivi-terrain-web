@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { ProgrammeConfig, Role, TeamPresence, TeamRow } from '../api/types';
 import { isRdpOrAdmin, useAuth } from '../auth/AuthContext';
 import { Pill } from '../components/Pill';
@@ -156,7 +156,13 @@ export function SupervisionPage() {
                     {d.rows.map((r) => (
                       <tr key={r.user_id} className={r.paused ? 'row-paused' : undefined}>
                         <th scope="row">
-                          <span className="person">{r.full_name}</span>
+                          <Link
+                            className="person link"
+                            to={`/equipe/${r.user_id}`}
+                            aria-label={t('team.openProfile', { name: r.full_name })}
+                          >
+                            {r.full_name}
+                          </Link>
                           <span className="person-role">{t(`role.${r.role}`)}</span>
                         </th>
                         <td

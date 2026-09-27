@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, downloadFile } from '../api/client';
 import type { WarningEntry, WarningPayload, WarningSummary } from '../api/types';
 import { isRdpOrAdmin, useAuth } from '../auth/AuthContext';
@@ -251,7 +251,9 @@ function EntryRow({ e }: { e: WarningEntry }) {
     <tr className={severe ? 'row-severe' : undefined}>
       <td className={severe ? 'rank text-bad strong' : 'rank'}>{e.rank}</td>
       <th scope="row" className="person">
-        {e.full_name}
+        <Link className="link" to={`/equipe/${e.user_id}`}>
+          {e.full_name}
+        </Link>
       </th>
       <td className="muted nowrap">
         {e.threshold_days != null ? t('warning.roleThreshold', { role, days: t('unit.daysShort', { count: e.threshold_days }) }) : role}

@@ -1,0 +1,147 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../api/client';
+import type { Visit, VisitPage } from '../api/types';
+import { formatDateTime, formatDuration, formatMetres, t } from '../i18n';
+import { failureText } from '../lib/visit';
+import { AuthImage } from './AuthImage';
+import { Pill } from './Pill';
+import { Empty, ErrorBox, Loading } from './States';
+import { StatePill, VisitDrawer } from './VisitDrawer';
+
+const PAGE = 25;
+
+/**
+ * Visit history with photo thumbnails, newest first. `path` is a paged endpoint
+ * (`/users/<id>/visits/` or `/worksites/<id>/visits/`, optionally with a query).
+ */
+export function VisitHistory({
+  path,
+  show,
+  onChanged,
+}: {
+  path: string;
+  show: 'worksite' | 'person';
+  onChanged?: () => void;
+}) {
+  const [items, setItems] = useState<Visit[]>([]);
+  const [count, setCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<unknown>(null);
+  const [tick, setTick] = useState(0);
+  const [open, setOpen] = useState<string | null>(null);
+
+  const load = async (offset: number, replace: boolean) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const sep = path.includes('?') ? '&' : '?';
+      const page = await api.get<VisitPage>(`${path}${sep}limit=${PAGE}&offset=${offset}`);
+      setCount(page.count);
+      setItems((prev) => (replace ? page.results : [...prev, ...page.results]));
+    } catch (e) {
+      setError(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load(0, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, tick]);
+
+  if (error != null && items.length === 0) return <ErrorBox error={error} onRetry={() => setTick((n) => n + 1)} />;
+  if (!loading && items.length === 0) return <Empty>{t('history.empty')}</Empty>;
+
+  return (
+    <>
+      <p className="muted small">{t('history.count', { shown: items.length, total: count })}</p>
+      <ul className="history-list">
+        {items.map((v) => (
+          <li key={v.id} className="history-item">
+            <button
+              type="button"
+              className="history-photo"
+              onClick={() => setOpen(v.id)}
+              aria-label={t('history.openVisit', { date: formatDateTime(v.checked_in_at) })}
+            >
+              {v.has_photo ? (
+                <AuthImage
+                  className="thumb"
+                  path={`/visits/${v.id}/photo/`}
+                  alt={t('visit.photoAlt', { name: v.user.full_name, worksite: v.worksite.name })}
+                  fallback={<span className="thumb thumb-empty">{t('history.photoUnavailable')}</span>}
+                />
+              ) : (
+                <span className="thumb thumb-empty">{t('history.noPhoto')}</span>
+              )}
+            </button>
+            <div className="history-body">
+              <div className="history-head">
+                <span className="strong">{formatDateTime(v.checked_in_at)}</span>
+                <StatePill state={v.state} />
+                {v.awaiting_review && (
+                  <Pill tone="warn" icon="alertCircle">
+                    {t('history.awaitingReview')}
+                  </Pill>
+                )}
+              </div>
+              <p>
+                {show === 'worksite' ? (
+                  <Link className="link" to={`/chantiers/${v.worksite.id}`}>
+                    {v.worksite.name}
+                  </Link>
+                ) : (
+                  <Link className="link" to={`/equipe/${v.user.id}`}>
+                    {v.user.full_name}
+                  </Link>
+                )}
+                <span className="muted">
+                  {' · '}
+                  {show === 'worksite' ? v.worksite.village.name : t(`role.${v.user.role}`)}
+                </span>
+              </p>
+              <p className="muted small">
+                {[
+                  v.time_on_site_s != null
+                    ? t('history.onSite', { duration: formatDuration(v.time_on_site_s) })
+                    : t('history.noCheckout'),
+                  v.checkin.distance_m != null
+                    ? t('history.distance', {
+                        distance: formatMetres(v.checkin.distance_m),
+                        accuracy: formatMetres(v.checkin.accuracy_m),
+                      })
+                    : null,
+                  v.status ? t(`history.progress.${v.status.works_progress}`) : null,
+                  v.status?.issue_reported ? t('history.issue') : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+              {v.state === 'unverified' && <p className="small text-warn">{failureText(v)}</p>}
+              {v.status?.note && <p className="small">“{v.status.note}”</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {loading && <Loading />}
+      {!loading && items.length < count && (
+        <button type="button" className="btn btn-secondary" onClick={() => void load(items.length, false)}>
+          {t('history.more')}
+        </button>
+      )}
+      {open && (
+        <VisitDrawer
+          visitId={open}
+          onClose={() => setOpen(null)}
+          onResolved={() => {
+            setOpen(null);
+            setTick((n) => n + 1);
+            onChanged?.();
+          }}
+        />
+      )}
+    </>
+  );
+}

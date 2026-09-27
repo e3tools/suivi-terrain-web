@@ -3,7 +3,18 @@ import { fetchBlob } from '../api/client';
 import { t } from '../i18n';
 
 /** An image served behind auth: fetched with the Authorization header and shown as a blob URL. */
-export function AuthImage({ path, alt, className }: { path: string; alt: string; className?: string }) {
+export function AuthImage({
+  path,
+  alt,
+  className,
+  fallback,
+}: {
+  path: string;
+  alt: string;
+  className?: string;
+  /** Shown instead of the default message when the image cannot be loaded. */
+  fallback?: React.ReactNode;
+}) {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -23,7 +34,7 @@ export function AuthImage({ path, alt, className }: { path: string; alt: string;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [path]);
-  if (failed) return <p className="muted">{t('visit.photoError')}</p>;
+  if (failed) return fallback !== undefined ? <>{fallback}</> : <p className="muted">{t('visit.photoError')}</p>;
   if (!url) return <div className={`img-placeholder ${className ?? ''}`} role="status" aria-label={t('app.loading')} />;
   return <img className={className} src={url} alt={alt} />;
 }
