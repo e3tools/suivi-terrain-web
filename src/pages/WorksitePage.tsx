@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { WorksiteDetail } from '../api/types';
 import { Pill } from '../components/Pill';
@@ -6,6 +7,9 @@ import { ErrorBox, Loading } from '../components/States';
 import { VisitHistory } from '../components/VisitHistory';
 import { formatDate, formatDays, formatMetres, t } from '../i18n';
 import { useApi } from '../lib/useApi';
+
+// Leaflet is only loaded when a worksite page opens.
+const SiteMap = lazy(() => import('../components/SiteMap').then((m) => ({ default: m.SiteMap })));
 
 /** One worksite: registry data, who is assigned, and everyone's visits with photos. */
 export function WorksitePage() {
@@ -86,6 +90,21 @@ export function WorksitePage() {
           }
         />
       </div>
+
+      <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">{t('worksite.map.title')}</h2>
+        </div>
+        <div className="card section-card">
+          {w.latitude != null && w.longitude != null ? (
+            <Suspense fallback={<Loading />}>
+              <SiteMap latitude={w.latitude} longitude={w.longitude} toleranceM={w.tolerance_m ?? 100} name={w.name} />
+            </Suspense>
+          ) : (
+            <p className="muted">{t('worksite.map.none')}</p>
+          )}
+        </div>
+      </section>
 
       <section className="section">
         <div className="section-head">

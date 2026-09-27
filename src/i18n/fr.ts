@@ -508,6 +508,11 @@ const fr = {
   'worksite.assignedSince': 'depuis le {date}',
   'worksite.history': 'Historique des visites',
   'team.openProfile': 'Voir le profil de {name}',
+  'worksite.map.title': 'Emplacement',
+  'worksite.map.label': 'Carte du chantier {name}',
+  'worksite.map.zone': 'Zone de pointage : {radius} m',
+  'worksite.map.legend': 'Le cercle vert est la zone de pointage ({radius} m)',
+  'worksite.map.none': "Ce chantier n'a pas encore de coordonnée : il apparaîtra sur la carte une fois une position confirmée par l'administrateur.",
 } as const;
 
 export default fr;

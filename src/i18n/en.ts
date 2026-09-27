@@ -494,6 +494,11 @@ const en: Record<MessageKey, string> = {
   'worksite.assignedSince': 'since {date}',
   'worksite.history': 'Visit history',
   'team.openProfile': "Open {name}'s profile",
+  'worksite.map.title': 'Location',
+  'worksite.map.label': 'Map of worksite {name}',
+  'worksite.map.zone': 'Check-in zone: {radius} m',
+  'worksite.map.legend': 'The green circle is the check-in zone ({radius} m)',
+  'worksite.map.none': 'This worksite has no coordinate yet: it will appear on the map once an admin confirms a position.',
 };
 
 export default en;
