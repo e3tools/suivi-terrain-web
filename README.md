@@ -91,3 +91,10 @@ Use `t('key', { param })`; plurals use `tn('base', count)` with `base_one` / `ba
 Dates and numbers are formatted with `Intl` in `fr-FR`; timestamps are shown in the programme
 timezone from `/config/programme/`, never UTC or the browser's zone. The FR/EN switch in the top bar
 is for review; French is the default.
+
+## Deployment (Vercel)
+
+Live at https://suivi-terrain-web.vercel.app. `vercel.json` proxies `/api/*` to the backend
+(https://suivi-terrain-backend.vercel.app), so the browser stays same-origin and the backend needs
+no CORS entry; every other path serves `index.html` for client-side routing. Deploy with
+`vercel deploy --prod` from this folder.
