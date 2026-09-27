@@ -94,7 +94,7 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
             <dt>{t('visit.status')}</dt>
             <dd>
               {t(`visit.progress.${v.status.works_progress}`)} ·{' '}
-              {t('visit.grievanceValue', { value: v.status.grievance_raised ? t('visit.yes') : t('visit.no') })}
+              {t('visit.issueValue', { value: v.status.issue_reported ? t('visit.yes') : t('visit.no') })}
               {v.status.note && <> — {t('app.quote', { text: v.status.note })}</>}
             </dd>
           </>

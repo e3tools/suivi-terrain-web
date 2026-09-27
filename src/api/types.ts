@@ -119,7 +119,7 @@ export interface Visit {
   auto_closed: boolean;
   status: {
     works_progress: 'on_schedule' | 'minor_delay' | 'stopped';
-    grievance_raised: boolean;
+    issue_reported: boolean;
     note: string | null;
     submitted_at: string;
   } | null;
