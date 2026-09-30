@@ -48,12 +48,12 @@ const en: Record<MessageKey, string> = {
 
   'login.title': 'Sign in',
   'login.subtitle': 'Supervision dashboard',
-  'login.username': 'Username',
+  'login.username': 'Email',
   'login.password': 'Password',
   'login.submit': 'Sign in',
   'login.submitting': 'Signing in…',
-  'login.error.invalid': 'Incorrect username or password.',
-  'login.error.required': 'Enter your username and password.',
+  'login.error.invalid': 'Incorrect email or password.',
+  'login.error.required': 'Enter your email and password.',
   'login.sessionExpired': 'Your session expired. Sign in again.',
 
   'field.title': 'Use the mobile app',

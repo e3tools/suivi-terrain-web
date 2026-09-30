@@ -38,7 +38,7 @@ export function LoginPage() {
         <form className="form" onSubmit={(e) => void submit(e)} noValidate>
           <div className="field">
             <label htmlFor="username">{t('login.username')}</label>
-            <input id="username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
+            <input id="username" type="email" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
           </div>
           <div className="field">
             <label htmlFor="password">{t('login.password')}</label>

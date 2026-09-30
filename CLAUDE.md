@@ -1,7 +1,7 @@
 # Suivi Terrain — supervision dashboard (React + Vite + TypeScript)
 
 For SCs (their team), the RdP (everything) and admins. Live at https://suivi-terrain-web.vercel.app.
-Backend: `suivi-terrain-backend`. The spec pack is in the local workspace (`../spec/`); screens
+Backend: the field monitoring API in e3MIS (`e3tools/e3MIS`, `fieldmonitoring/`), demo at https://e3mis-demo.vercel.app. The spec pack is in the local workspace (`../spec/`); screens
 follow `../spec/docs/05-ux-flows.md` and the reference images in `../spec/reference/`.
 
 ## Hard rules

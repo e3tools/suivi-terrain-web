@@ -50,12 +50,12 @@ const fr = {
   // Login
   'login.title': 'Connexion',
   'login.subtitle': 'Tableau de bord de supervision',
-  'login.username': "Nom d'utilisateur",
+  'login.username': 'Adresse e-mail',
   'login.password': 'Mot de passe',
   'login.submit': 'Se connecter',
   'login.submitting': 'Connexion…',
-  'login.error.invalid': "Nom d'utilisateur ou mot de passe incorrect.",
-  'login.error.required': "Saisissez votre nom d'utilisateur et votre mot de passe.",
+  'login.error.invalid': 'Adresse e-mail ou mot de passe incorrect.',
+  'login.error.required': 'Saisissez votre adresse e-mail et votre mot de passe.',
   'login.sessionExpired': 'Votre session a expiré. Reconnectez-vous.',
 
   // Field roles

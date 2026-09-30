@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://suivi-terrain-backend.vercel.app/api/$1"
+      "destination": "https://e3mis-demo.vercel.app/api/$1"
     },
     {
       "source": "/((?!api/|assets/).*)",

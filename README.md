@@ -95,6 +95,6 @@ is for review; French is the default.
 ## Deployment (Vercel)
 
 Live at https://suivi-terrain-web.vercel.app. `vercel.json` proxies `/api/*` to the backend
-(https://suivi-terrain-backend.vercel.app), so the browser stays same-origin and the backend needs
+(https://e3mis-demo.vercel.app), so the browser stays same-origin and the backend needs
 no CORS entry; every other path serves `index.html` for client-side routing. Deploy with
 `vercel deploy --prod` from this folder.
