@@ -386,6 +386,10 @@ const en: Record<MessageKey, string> = {
   'config.field.photo_hash_max_distance': 'Photo hash max distance',
   'config.field.national_at_risk_working_days': 'National at-risk threshold (working days left)',
   'config.field.capture_token_ttl_minutes': 'Capture token validity (min)',
+  'visit.shortVisit': 'Short visit',
+  'team.shortVisits': '{count} short',
+  'team.shortVisitsTitle': '{count} verified visit(s) of only a few minutes in 4 weeks. A warning, not a sanction.',
+  'config.field.short_visit_minutes': 'Short visit below (min)',
   'config.lastUpdate': 'Last change: {name}, {date}',
 
   'weekday.0': 'Monday',

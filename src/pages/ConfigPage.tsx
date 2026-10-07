@@ -25,6 +25,7 @@ const NUMERIC_FIELDS: NumericKey[] = [
   'photo_hash_max_distance',
   'national_at_risk_working_days',
   'capture_token_ttl_minutes',
+  'short_visit_minutes',
 ];
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 

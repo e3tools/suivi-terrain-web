@@ -86,6 +86,11 @@ export function VisitHistory({
                     {t('history.awaitingReview')}
                   </Pill>
                 )}
+                {v.short_visit && (
+                  <Pill tone="warn" icon="alertCircle">
+                    {t('visit.shortVisit')}
+                  </Pill>
+                )}
               </div>
               <p>
                 {show === 'worksite' ? (
@@ -120,6 +125,11 @@ export function VisitHistory({
                   .join(' · ')}
               </p>
               {v.state === 'unverified' && <p className="small text-warn">{failureText(v)}</p>}
+              {v.status?.issue_description && (
+                <p className="small">
+                  {t('history.issue')} : “{v.status.issue_description}”
+                </p>
+              )}
               {v.status?.note && <p className="small">“{v.status.note}”</p>}
             </div>
           </li>

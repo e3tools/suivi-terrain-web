@@ -78,7 +78,17 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
           {v.auto_closed && <> · {t('visit.autoClosed')}</>}
         </dd>
         <dt>{t('visit.timeOnSite')}</dt>
-        <dd>{formatDuration(v.time_on_site_s)}</dd>
+        <dd>
+          {formatDuration(v.time_on_site_s)}
+          {v.short_visit && (
+            <>
+              {' '}
+              <Pill tone="warn" icon="alertCircle">
+                {t('visit.shortVisit')}
+              </Pill>
+            </>
+          )}
+        </dd>
         <dt>{t('visit.position')}</dt>
         <dd>
           {v.checkin.lat != null && v.checkin.lng != null
@@ -95,6 +105,7 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
             <dd>
               {t(`visit.progress.${v.status.works_progress}`)} ·{' '}
               {t('visit.issueValue', { value: v.status.issue_reported ? t('visit.yes') : t('visit.no') })}
+              {v.status.issue_description && <> — {t('app.quote', { text: v.status.issue_description })}</>}
               {v.status.note && <> — {t('app.quote', { text: v.status.note })}</>}
             </dd>
           </>

@@ -399,6 +399,10 @@ const fr = {
   'config.field.photo_hash_max_distance': 'Distance maximale de hachage photo',
   'config.field.national_at_risk_working_days': 'Seuil « à risque » national (jours ouvrés restants)',
   'config.field.capture_token_ttl_minutes': 'Validité du jeton de capture (min)',
+  'visit.shortVisit': 'Visite courte',
+  'team.shortVisits': '{count} courte(s)',
+  'team.shortVisitsTitle': '{count} visite(s) vérifiée(s) de moins de quelques minutes sur 4 semaines. Un avertissement, pas une sanction.',
+  'config.field.short_visit_minutes': 'Visite courte en dessous de (min)',
   'config.lastUpdate': 'Dernière modification : {name}, {date}',
 
   'weekday.0': 'Lundi',

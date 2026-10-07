@@ -173,7 +173,15 @@ export function SupervisionPage() {
                         </td>
                         <td className="num">{r.verified_last_4_weeks}</td>
                         <td className="num nowrap">{t('unit.xOfY', { x: r.worksites_visited, y: r.worksites_assigned })}</td>
-                        <td className="num nowrap">{formatDuration(r.median_time_on_site_s)}</td>
+                        <td className="num nowrap">
+                          {formatDuration(r.median_time_on_site_s)}
+                          {r.short_visits_4w > 0 && (
+                            <span className="text-warn small" title={t('team.shortVisitsTitle', { count: r.short_visits_4w })}>
+                              {' · '}
+                              {t('team.shortVisits', { count: r.short_visits_4w })}
+                            </span>
+                          )}
+                        </td>
                         <td>
                           <StatusPill row={r} />
                         </td>

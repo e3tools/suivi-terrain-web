@@ -39,6 +39,8 @@ export interface TeamRow {
   worksites_visited: number;
   worksites_assigned: number;
   median_time_on_site_s: number | null;
+  /** Verified visits checked out after less than `short_visit_minutes`, last 4 weeks. A warning only. */
+  short_visits_4w: number;
   awaiting_review: number;
   status: TeamStatus;
 }
@@ -112,6 +114,8 @@ export interface Visit {
   checked_in_at: string;
   checked_out_at: string | null;
   time_on_site_s: number | null;
+  /** Checked out after less than the configured minutes on site. A warning; the state is unchanged. */
+  short_visit: boolean;
   checkin: { lat: number | null; lng: number | null; accuracy_m: number | null; distance_m: number | null };
   checkout: { lat: number; lng: number } | null;
   is_mock_location: boolean;
@@ -120,6 +124,7 @@ export interface Visit {
   status: {
     works_progress: 'on_schedule' | 'minor_delay' | 'stopped';
     issue_reported: boolean;
+    issue_description: string | null;
     note: string | null;
     submitted_at: string;
   } | null;
@@ -260,6 +265,7 @@ export interface ProgrammeConfig {
   photo_hash_max_distance: number;
   national_at_risk_working_days: number;
   capture_token_ttl_minutes: number;
+  short_visit_minutes: number;
   updated_by: string | null;
   updated_at: string | null;
 }
