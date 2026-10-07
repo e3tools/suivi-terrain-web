@@ -13,7 +13,7 @@ export const NAV: NavItem[] = [
   { path: '/alerte', label: 'nav.warning', roles: ['sc', 'rdp', 'admin'] },
   { path: '/revue', label: 'nav.review', roles: ['rdp', 'admin'] },
   { path: '/risque-eleve', label: 'nav.highRisk', roles: ['rdp', 'admin'] },
-  { path: '/coordonnees', label: 'nav.coordinates', roles: ['admin'] },
+  { path: '/coordonnees', label: 'nav.coordinates', roles: ['sc', 'admin'] },
   { path: '/configuration', label: 'nav.config', roles: ['rdp', 'admin'] },
   { path: '/reference', label: 'nav.baseline', roles: ['rdp', 'admin'] },
 ];

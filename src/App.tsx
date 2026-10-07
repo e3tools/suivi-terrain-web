@@ -40,7 +40,7 @@ export function App() {
         <Route path="alerte" element={<Guard roles={['sc', 'rdp', 'admin']}><WarningPage /></Guard>} />
         <Route path="revue" element={<Guard roles={['rdp', 'admin']}><ReviewPage /></Guard>} />
         <Route path="risque-eleve" element={<Guard roles={['rdp', 'admin']}><HighRiskPage /></Guard>} />
-        <Route path="coordonnees" element={<Guard roles={['admin']}><CoordinatesPage /></Guard>} />
+        <Route path="coordonnees" element={<Guard roles={['sc', 'admin']}><CoordinatesPage /></Guard>} />
         <Route path="configuration" element={<Guard roles={['rdp', 'admin']}><ConfigPage /></Guard>} />
         <Route path="reference" element={<Guard roles={['rdp', 'admin']}><BaselinePage /></Guard>} />
         <Route path="*" element={<NotFoundPage />} />
