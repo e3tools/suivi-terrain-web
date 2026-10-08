@@ -23,6 +23,11 @@ follow `../spec/docs/05-ux-flows.md` and the reference images in `../spec/refere
 | Weekly warning | `pages/WarningPage.tsx` | `/alerte` |
 | Review, high risk, coordinates, config, baseline | `pages/*` | see `App.tsx`, `nav.ts` |
 
+Coordinates (`/coordonnees`) is open to SCs too since 2026-10-07: the server limits them to sites in
+their commune or created by their team (sub-project forms put new sites there). The visit drawer
+lists the forms saved during the visit (`Visit.forms`); review reasons include `time_unproven`
+and `form_missing` (`lib/visit.ts`).
+
 Shared: `api/client.ts` (JWT in sessionStorage, one refresh on 401), `api/types.ts`,
 `components/VisitHistory.tsx`, `VisitDrawer.tsx` (full visit + resolve), `AuthImage.tsx` (photos are
 fetched with the auth header, never public URLs), `SiteMap.tsx` (Leaflet, lazy-loaded).
