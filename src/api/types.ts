@@ -85,7 +85,12 @@ export type UnverifiedReason =
   | 'no_checkout'
   | 'mock_location'
   | 'no_coordinate'
-  | 'no_photo';
+  | 'no_photo'
+  | 'time_unproven'
+  | 'form_missing';
+
+/** A form saved during a visit (sub-project identification or follow-up). */
+export type VisitForm = { kind: 'record' | 'response'; id: number; name: string; label: string };
 
 export type FieldReasonCode =
   | 'battery_died'
@@ -116,6 +121,8 @@ export interface Visit {
   time_on_site_s: number | null;
   /** Checked out after less than the configured minutes on site. A warning; the state is unchanged. */
   short_visit: boolean;
+  /** Absent on older servers. */
+  forms?: VisitForm[];
   checkin: { lat: number | null; lng: number | null; accuracy_m: number | null; distance_m: number | null };
   checkout: { lat: number; lng: number } | null;
   is_mock_location: boolean;

@@ -20,6 +20,10 @@ export function failureText(v: Visit): string {
       return t('failure.no_coordinate');
     case 'no_photo':
       return t('failure.no_photo');
+    case 'time_unproven':
+      return t('failure.time_unproven');
+    case 'form_missing':
+      return t('failure.form_missing');
     default:
       return '';
   }

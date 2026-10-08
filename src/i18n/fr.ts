@@ -184,6 +184,8 @@ const fr = {
   'failure.mock_location': 'Position simulée détectée. Demande une conversation, pas un clic.',
   'failure.no_coordinate': "Chantier sans coordonnée confirmée : la position n'a pas pu être vérifiée.",
   'failure.no_photo': "Photo d'arrivée non reçue.",
+  'failure.time_unproven': "Enregistrée hors ligne, l'heure n'a pas pu être prouvée.",
+  'failure.form_missing': "Aucun formulaire enregistré pendant la visite ; voir la raison de l'agent.",
 
   'fieldReason.battery_died': 'batterie du téléphone vide',
   'fieldReason.no_network': 'pas de réseau',
@@ -221,6 +223,8 @@ const fr = {
   'visit.noPhoto': 'Aucune photo reçue.',
   'visit.photoError': "La photo n'a pas pu être chargée.",
   'visit.flags': 'Signalements',
+  'visit.forms': 'Formulaires',
+  'visit.noForms': 'Aucun',
   'visit.noFlags': 'Aucun signalement.',
   'visit.flag.mock_location': 'Position simulée',
   'visit.flag.impossible_travel': 'Déplacement impossible',

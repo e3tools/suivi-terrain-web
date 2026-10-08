@@ -176,6 +176,8 @@ const en: Record<MessageKey, string> = {
   'failure.mock_location': 'Mock location detected. Needs a conversation, not a click.',
   'failure.no_coordinate': 'Worksite has no confirmed coordinate: location could not be checked.',
   'failure.no_photo': 'Arrival photo not received.',
+  'failure.time_unproven': 'Recorded offline; the time could not be proven.',
+  'failure.form_missing': "No form saved during the visit; see the agent's reason.",
 
   'fieldReason.battery_died': 'phone battery died',
   'fieldReason.no_network': 'no network',
@@ -212,6 +214,8 @@ const en: Record<MessageKey, string> = {
   'visit.noPhoto': 'No photo received.',
   'visit.photoError': 'The photo could not be loaded.',
   'visit.flags': 'Flags',
+  'visit.forms': 'Forms',
+  'visit.noForms': 'None',
   'visit.noFlags': 'No flags.',
   'visit.flag.mock_location': 'Mock location',
   'visit.flag.impossible_travel': 'Impossible travel',

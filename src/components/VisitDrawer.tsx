@@ -99,6 +99,16 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
         <dd>{formatMetres(v.checkin.accuracy_m)}</dd>
         <dt>{t('visit.distance')}</dt>
         <dd>{formatMetres(v.checkin.distance_m)}</dd>
+        {v.forms && (
+          <>
+            <dt>{t('visit.forms')}</dt>
+            <dd>
+              {v.forms.length === 0
+                ? t('visit.noForms')
+                : v.forms.map((f) => (f.kind === 'record' ? `${f.name} : ${f.label}` : f.name)).join(' · ')}
+            </dd>
+          </>
+        )}
         {v.status && (
           <>
             <dt>{t('visit.status')}</dt>
