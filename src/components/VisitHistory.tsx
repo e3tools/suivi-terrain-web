@@ -56,13 +56,14 @@ export function VisitHistory({
 
   return (
     <>
-      <p className="muted small">{t('history.count', { shown: items.length, total: count })}</p>
-      <ul className="history-list">
+      <p className="text-secondary small">{t('history.count', { shown: items.length, total: count })}</p>
+      <ul className="list-unstyled d-grid gap-3 mb-3">
         {items.map((v) => (
-          <li key={v.id} className="history-item">
+          <li key={v.id} className="card">
+            <div className="card-body p-3 d-flex flex-column flex-sm-row gap-3">
             <button
               type="button"
-              className="history-photo"
+              className="visit-thumb-btn btn p-0 border-0 flex-shrink-0"
               onClick={() => setOpen(v.id)}
               aria-label={t('history.openVisit', { date: formatDateTime(v.checked_in_at) })}
             >
@@ -77,9 +78,9 @@ export function VisitHistory({
                 <span className="thumb thumb-empty">{t('history.noPhoto')}</span>
               )}
             </button>
-            <div className="history-body">
-              <div className="history-head">
-                <span className="strong">{formatDateTime(v.checked_in_at)}</span>
+            <div className="min-w-0 d-flex flex-column gap-1">
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <span className="fw-semibold">{formatDateTime(v.checked_in_at)}</span>
                 <StatePill state={v.state} />
                 {v.awaiting_review && (
                   <Pill tone="warn" icon="alertCircle">
@@ -92,22 +93,22 @@ export function VisitHistory({
                   </Pill>
                 )}
               </div>
-              <p>
+              <p className="mb-0">
                 {show === 'worksite' ? (
-                  <Link className="link" to={`/chantiers/${v.worksite.id}`}>
+                  <Link to={`/chantiers/${v.worksite.id}`}>
                     {v.worksite.name}
                   </Link>
                 ) : (
-                  <Link className="link" to={`/equipe/${v.user.id}`}>
+                  <Link to={`/equipe/${v.user.id}`}>
                     {v.user.full_name}
                   </Link>
                 )}
-                <span className="muted">
+                <span className="text-secondary">
                   {' · '}
                   {show === 'worksite' ? v.worksite.village.name : t(`role.${v.user.role}`)}
                 </span>
               </p>
-              <p className="muted small">
+              <p className="text-secondary small mb-0">
                 {[
                   v.time_on_site_s != null
                     ? t('history.onSite', { duration: formatDuration(v.time_on_site_s) })
@@ -124,20 +125,21 @@ export function VisitHistory({
                   .filter(Boolean)
                   .join(' · ')}
               </p>
-              {v.state === 'unverified' && <p className="small text-warn">{failureText(v)}</p>}
+              {v.state === 'unverified' && <p className="small text-warning mb-0">{failureText(v)}</p>}
               {v.status?.issue_description && (
-                <p className="small">
+                <p className="small mb-0">
                   {t('history.issue')} : “{v.status.issue_description}”
                 </p>
               )}
-              {v.status?.note && <p className="small">“{v.status.note}”</p>}
+              {v.status?.note && <p className="small mb-0">“{v.status.note}”</p>}
+            </div>
             </div>
           </li>
         ))}
       </ul>
       {loading && <Loading />}
       {!loading && items.length < count && (
-        <button type="button" className="btn btn-secondary" onClick={() => void load(items.length, false)}>
+        <button type="button" className="btn btn-outline-secondary" onClick={() => void load(items.length, false)}>
           {t('history.more')}
         </button>
       )}

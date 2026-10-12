@@ -49,15 +49,17 @@ export function BaselinePage() {
   };
 
   return (
-    <div className="page-inner">
-      <div className="page-head">
-        <div>
-          <h1>{t('baseline.title')}</h1>
-          <p className="page-sub">{t('baseline.subtitle')}</p>
+    <>
+      <div className="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div className="min-w-0">
+          <h1 className="mb-1">{t('baseline.title')}</h1>
+          <p className="text-secondary mb-0">{t('baseline.subtitle')}</p>
         </div>
-        <div className="page-tools">
-          <label htmlFor="bl-weeks">{t('baseline.weeks')}</label>
-          <select id="bl-weeks" value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>
+        <div className="d-flex flex-wrap align-items-center gap-2 mw-100">
+          <label htmlFor="bl-weeks" className="form-label fw-semibold mb-0">
+            {t('baseline.weeks')}
+          </label>
+          <select id="bl-weeks" className="form-select w-auto mw-100" value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>
             {WEEK_CHOICES.map((n) => (
               <option key={n} value={n}>
                 {t('baseline.weeksOption', { count: n })}
@@ -66,8 +68,10 @@ export function BaselinePage() {
           </select>
           {res.data && (
             <>
-              <label htmlFor="bl-week">{t('baseline.week')}</label>
-              <select id="bl-week" value={week} onChange={(e) => setWeek(e.target.value)}>
+              <label htmlFor="bl-week" className="form-label fw-semibold mb-0">
+                {t('baseline.week')}
+              </label>
+              <select id="bl-week" className="form-select w-auto mw-100" value={week} onChange={(e) => setWeek(e.target.value)}>
                 {[...res.data.weeks].reverse().map((w) => (
                   <option key={w} value={w}>
                     {formatDate(w, 'long')}
@@ -76,7 +80,7 @@ export function BaselinePage() {
               </select>
             </>
           )}
-          <button type="button" className="btn btn-secondary" onClick={() => void exportCsv()} disabled={exporting}>
+          <button type="button" className="btn btn-outline-secondary" onClick={() => void exportCsv()} disabled={exporting}>
             <Icon name="download" /> {t('baseline.export')}
           </button>
         </div>
@@ -86,53 +90,56 @@ export function BaselinePage() {
       {res.error != null && <ErrorBox error={res.error} onRetry={res.reload} />}
       {res.data && week && (
         <>
-          <h2 className="section-title">{t('baseline.chartTitle', { date: formatDate(week, 'long') })}</h2>
-          <p className="muted">{t('baseline.chartDesc')}</p>
-          {pausedCount > 0 && <p className="muted">{tn('baseline.pausedExcluded', pausedCount)}</p>}
+          <h2 className="h5 mb-1">{t('baseline.chartTitle', { date: formatDate(week, 'long') })}</h2>
+          <p className="text-secondary mb-1">{t('baseline.chartDesc')}</p>
+          {pausedCount > 0 && <p className="text-secondary mb-1">{tn('baseline.pausedExcluded', pausedCount)}</p>}
           {rows.length === 0 && <Empty>{t('baseline.empty')}</Empty>}
-          <div className="hist-grid">
+          <div className="row g-3 mt-2 mb-4">
             {ROLES.map((role) => (
-              <Histogram
-                key={role}
-                role={role}
-                values={rows.filter((r) => r.role === role && !r.paused).map((r) => r.days_since_last_verified)}
-                threshold={thresholdFor(role)}
-              />
+              <div key={role} className="col-12 col-md-6 col-xl-4">
+                <Histogram
+                  role={role}
+                  values={rows.filter((r) => r.role === role && !r.paused).map((r) => r.days_since_last_verified)}
+                  threshold={thresholdFor(role)}
+                />
+              </div>
             ))}
           </div>
           {rows.length > 0 && (
-            <details className="card details">
-              <summary>{t('baseline.tableCaption')}</summary>
-              <div className="table-wrap">
-                <table className="table">
-                  <caption className="visually-hidden">{t('baseline.tableCaption')}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('baseline.col.name')}</th>
-                      <th scope="col">{t('baseline.col.role')}</th>
-                      <th scope="col" className="num">{t('baseline.col.days')}</th>
-                      <th scope="col">{t('baseline.col.paused')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[...rows]
-                      .sort((a, b) => b.days_since_last_verified - a.days_since_last_verified)
-                      .map((r) => (
-                        <tr key={r.user_id} className={r.paused ? 'row-paused' : undefined}>
-                          <th scope="row">{r.full_name}</th>
-                          <td>{t(`role.${r.role}`)}</td>
-                          <td className="num">{r.days_since_last_verified}</td>
-                          <td>{r.paused ? t('visit.yes') : t('visit.no')}</td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
+            <details className="card mb-4 baseline-details">
+              <summary className="card-header bg-white fw-semibold">{t('baseline.tableCaption')}</summary>
+              <div className="card-body p-0">
+                <div className="table-responsive">
+                  <table className="table table-hover align-middle mb-0">
+                    <caption className="visually-hidden">{t('baseline.tableCaption')}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('baseline.col.name')}</th>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('baseline.col.role')}</th>
+                        <th scope="col" className="text-secondary small text-uppercase text-end">{t('baseline.col.days')}</th>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('baseline.col.paused')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...rows]
+                        .sort((a, b) => b.days_since_last_verified - a.days_since_last_verified)
+                        .map((r) => (
+                          <tr key={r.user_id}>
+                            <th scope="row" className={r.paused ? 'fw-normal text-secondary' : undefined}>{r.full_name}</th>
+                            <td className={r.paused ? 'text-secondary' : undefined}>{t(`role.${r.role}`)}</td>
+                            <td className={r.paused ? 'text-end text-secondary' : 'text-end'}>{r.days_since_last_verified}</td>
+                            <td className={r.paused ? 'text-secondary' : undefined}>{r.paused ? t('visit.yes') : t('visit.no')}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </details>
           )}
         </>
       )}
-    </div>
+    </>
   );
 }
 
@@ -151,55 +158,57 @@ function Histogram({ role, values, threshold }: { role: Role; values: number[]; 
   const titleId = `hist-${role}`;
 
   return (
-    <figure className="card hist" aria-labelledby={titleId}>
-      <figcaption id={titleId}>
-        <strong>{t(`roleLong.${role}`)}</strong> · {tn('baseline.people', values.length)}
-        {threshold != null && <span className="muted"> · {t('baseline.threshold', { days: threshold })}</span>}
-      </figcaption>
-      {values.length > 0 && (
-        <p className="muted small">
-          {t('baseline.stats', { median: quantile(sorted, 0.5), p75: quantile(sorted, 0.75), max: sorted[sorted.length - 1] })}
-        </p>
-      )}
-      <svg viewBox={`0 0 ${W} ${H}`} className="hist-svg" role="img" aria-label={histLabel(counts)}>
-        <line x1={padL} x2={W - padL} y1={H - padB} y2={H - padB} className="hist-axis" />
-        {counts.map((n, i) => {
-          const x = padL + i * bw;
-          const over = threshold != null && i > threshold;
-          const h = barH(n);
-          return (
-            <g key={i}>
-              {n > 0 && (
-                <>
-                  <rect x={x + 1.5} y={H - padB - h} width={bw - 3} height={h} rx={2} className={over ? 'hist-bar hist-over' : 'hist-bar'} />
-                  <text x={x + bw / 2} y={H - padB - h - 4} textAnchor="middle" className="hist-count">
-                    {n}
-                  </text>
-                </>
-              )}
-              {(i % 5 === 0 || i === MAX_DAY) && (
-                <text x={x + bw / 2} y={H - padB + 15} textAnchor="middle" className="hist-tick">
-                  {i === MAX_DAY ? `${MAX_DAY}+` : i}
-                </text>
-              )}
-            </g>
-          );
-        })}
-        {threshold != null && threshold < MAX_DAY && (
-          <g>
-            <line
-              x1={padL + (threshold + 1) * bw}
-              x2={padL + (threshold + 1) * bw}
-              y1={padT - 10}
-              y2={H - padB}
-              className="hist-threshold"
-            />
-            <text x={padL + (threshold + 1) * bw + 4} y={padT - 2} className="hist-tick">
-              {t('baseline.thresholdShort')}
-            </text>
-          </g>
+    <figure className="card h-100 mb-0" aria-labelledby={titleId}>
+      <div className="card-body d-flex flex-column gap-1">
+        <figcaption id={titleId}>
+          <span className="fw-semibold">{t(`roleLong.${role}`)}</span> · {tn('baseline.people', values.length)}
+          {threshold != null && <span className="text-secondary"> · {t('baseline.threshold', { days: threshold })}</span>}
+        </figcaption>
+        {values.length > 0 && (
+          <p className="text-secondary small mb-1">
+            {t('baseline.stats', { median: quantile(sorted, 0.5), p75: quantile(sorted, 0.75), max: sorted[sorted.length - 1] })}
+          </p>
         )}
-      </svg>
+        <svg viewBox={`0 0 ${W} ${H}`} className="hist-svg" role="img" aria-label={histLabel(counts)}>
+          <line x1={padL} x2={W - padL} y1={H - padB} y2={H - padB} className="hist-axis" />
+          {counts.map((n, i) => {
+            const x = padL + i * bw;
+            const over = threshold != null && i > threshold;
+            const h = barH(n);
+            return (
+              <g key={i}>
+                {n > 0 && (
+                  <>
+                    <rect x={x + 1.5} y={H - padB - h} width={bw - 3} height={h} rx={2} className={over ? 'hist-bar hist-over' : 'hist-bar'} />
+                    <text x={x + bw / 2} y={H - padB - h - 4} textAnchor="middle" className="hist-count">
+                      {n}
+                    </text>
+                  </>
+                )}
+                {(i % 5 === 0 || i === MAX_DAY) && (
+                  <text x={x + bw / 2} y={H - padB + 15} textAnchor="middle" className="hist-tick">
+                    {i === MAX_DAY ? `${MAX_DAY}+` : i}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          {threshold != null && threshold < MAX_DAY && (
+            <g>
+              <line
+                x1={padL + (threshold + 1) * bw}
+                x2={padL + (threshold + 1) * bw}
+                y1={padT - 10}
+                y2={H - padB}
+                className="hist-threshold"
+              />
+              <text x={padL + (threshold + 1) * bw + 4} y={padT - 2} className="hist-tick">
+                {t('baseline.thresholdShort')}
+              </text>
+            </g>
+          )}
+        </svg>
+      </div>
     </figure>
   );
 }

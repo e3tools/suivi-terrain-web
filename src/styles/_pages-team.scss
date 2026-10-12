@@ -1,0 +1,4 @@
+// Page-specific styles (pages-team). Prefer Bootstrap utilities; keep this short.
+
+// Visit history: the photo button needs a fixed width so the 100%-wide .thumb inside it has a size.
+.visit-thumb-btn { width: 9rem; max-width: 100%; }

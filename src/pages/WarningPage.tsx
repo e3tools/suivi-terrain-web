@@ -65,12 +65,12 @@ export function WarningPage() {
   };
 
   return (
-    <div className="page-inner">
-      <div className="page-head">
-        <div>
-          <h1>{w ? t('warning.title', { week: isoWeek(w.period_start) }) : t('nav.warning')}</h1>
+    <>
+      <div className="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div className="min-w-0">
+          <h1 className="mb-1">{w ? t('warning.title', { week: isoWeek(w.period_start) }) : t('nav.warning')}</h1>
           {w && (
-            <p className="page-sub">
+            <p className="text-secondary mb-0">
               {t('warning.subtitle', {
                 period: formatDateRange(w.period_start, w.period_end),
                 generated: formatDateTime(w.generated_at),
@@ -79,12 +79,15 @@ export function WarningPage() {
             </p>
           )}
         </div>
-        <div className="page-tools">
+        <div className="d-flex flex-wrap align-items-center gap-2 mw-100">
           {weeks.data && weeks.data.length > 0 && (
             <>
-              <label htmlFor="week-pick">{t('warning.weekPicker')}</label>
+              <label htmlFor="week-pick" className="form-label fw-semibold mb-0">
+                {t('warning.weekPicker')}
+              </label>
               <select
                 id="week-pick"
+                className="form-select w-auto mw-100"
                 value={week ?? w?.week_of ?? ''}
                 onChange={(e) => {
                   setNotice('');
@@ -104,12 +107,12 @@ export function WarningPage() {
             </>
           )}
           {w && (
-            <button type="button" className="btn btn-secondary" onClick={() => void exportCsv()} disabled={busy !== null}>
+            <button type="button" className="btn btn-outline-secondary" onClick={() => void exportCsv()} disabled={busy !== null}>
               <Icon name="download" /> {busy === 'export' ? t('warning.exporting') : t('warning.export')}
             </button>
           )}
           {w && wide && (
-            <button type="button" className="btn btn-secondary" onClick={() => void regenerate()} disabled={busy !== null}>
+            <button type="button" className="btn btn-outline-secondary" onClick={() => void regenerate()} disabled={busy !== null}>
               <Icon name="refresh" /> {busy === 'regen' ? t('warning.regenerating') : t('warning.regenerate')}
             </button>
           )}
@@ -125,41 +128,45 @@ export function WarningPage() {
       {w && (
         <>
           <SummaryBand w={w} />
-          <section className="card card-table">
+          <section className="card mb-4">
             {w.entries.length === 0 ? (
-              <Empty>{t('warning.empty')}</Empty>
+              <div className="card-body">
+                <Empty>{t('warning.empty')}</Empty>
+              </div>
             ) : (
-              <div className="table-wrap">
-                <table className="table warning-table">
-                  <caption className="visually-hidden">{t('warning.table.caption')}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('warning.col.rank')}</th>
-                      <th scope="col">{t('warning.col.name')}</th>
-                      <th scope="col">{t('warning.col.role')}</th>
-                      <th scope="col">{t('warning.col.area')}</th>
-                      <th scope="col">{t('warning.col.since')}</th>
-                      <th scope="col">{t('warning.col.delta')}</th>
-                      <th scope="col">{t('warning.col.supervisor')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {w.entries.map((e) => (
-                      <EntryRow key={`${e.kind}-${e.user_id}-${e.rank}`} e={e} />
-                    ))}
-                  </tbody>
-                </table>
+              <div className="card-body p-0">
+                <div className="table-responsive">
+                  <table className="table table-hover align-middle mb-0">
+                    <caption className="visually-hidden">{t('warning.table.caption')}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('warning.col.rank')}</th>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('warning.col.name')}</th>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('warning.col.role')}</th>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('warning.col.area')}</th>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('warning.col.since')}</th>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('warning.col.delta')}</th>
+                        <th scope="col" className="text-secondary small text-uppercase">{t('warning.col.supervisor')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {w.entries.map((e) => (
+                        <EntryRow key={`${e.kind}-${e.user_id}-${e.rank}`} e={e} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </section>
         </>
       )}
 
-      <div className="info-box">
+      <div className="alert alert-info mb-0">
         <Icon name="info" size={20} />
-        <p>{t('warning.footer')}</p>
+        <p className="mb-0 text-body">{t('warning.footer')}</p>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -176,33 +183,36 @@ function SummaryBand({ w }: { w: WarningPayload }) {
           : 'warning.compare.same';
     compare = t(key, { week: prevWeek, count: s.previous_over_threshold });
   }
+  const tiles: { label: string; value: React.ReactNode }[] = [
+    {
+      label: t('warning.band.over'),
+      value: (
+        <>
+          {s.over_threshold}{' '}
+          <span className="band-of">{t('warning.band.overOf', { total: w.total_field_staff })}</span>
+        </>
+      ),
+    },
+    { label: t('warning.band.quota'), value: s.quota_at_risk },
+    { label: t('warning.band.paused'), value: w.paused_count },
+    { label: t('warning.band.highRisk'), value: w.overdue_high_risk_reviews },
+  ];
+  if (s.rotation > 0) tiles.push({ label: t('warning.band.rotation'), value: s.rotation });
   return (
-    <section className="band" aria-label={t('nav.warning')}>
-      <div className="band-item">
-        <p className="band-label">{t('warning.band.over')}</p>
-        <p className="band-value">
-          {s.over_threshold} <span className="band-of">{t('warning.band.overOf', { total: w.total_field_staff })}</span>
-        </p>
+    <section className="mb-4" aria-label={t('nav.warning')}>
+      <div className="row g-3">
+        {tiles.map((tile) => (
+          <div key={tile.label} className="col-6 col-lg">
+            <div className="card stat-tile st-neutral h-100">
+              <div className="card-body">
+                <p className="text-secondary small fw-semibold text-uppercase mb-1">{tile.label}</p>
+                <p className="stat-value mb-0">{tile.value}</p>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
-      <div className="band-item">
-        <p className="band-label">{t('warning.band.quota')}</p>
-        <p className="band-value">{s.quota_at_risk}</p>
-      </div>
-      <div className="band-item">
-        <p className="band-label">{t('warning.band.paused')}</p>
-        <p className="band-value">{w.paused_count}</p>
-      </div>
-      <div className="band-item">
-        <p className="band-label">{t('warning.band.highRisk')}</p>
-        <p className="band-value">{w.overdue_high_risk_reviews}</p>
-      </div>
-      {s.rotation > 0 && (
-        <div className="band-item">
-          <p className="band-label">{t('warning.band.rotation')}</p>
-          <p className="band-value">{s.rotation}</p>
-        </div>
-      )}
-      <p className="band-compare">{compare}</p>
+      <p className="text-secondary mt-3 mb-0">{compare}</p>
     </section>
   );
 }
@@ -221,13 +231,13 @@ function EntryRow({ e }: { e: WarningEntry }) {
   let delta: React.ReactNode;
   if (e.kind === 'regularity') {
     since = (
-      <strong className={severe ? 'text-bad' : 'text-warn'}>{formatDays(e.days_since_last_verified ?? 0)}</strong>
+      <span className={`fw-semibold text-nowrap ${severe ? 'text-danger' : 'text-warning'}`}>{formatDays(e.days_since_last_verified ?? 0)}</span>
     );
     delta = <Delta days={e.delta_days} isNew={Boolean(e.detail.new)} />;
   } else if (e.kind === 'quota' && e.detail.quota === 'regional') {
     since = t('warning.quota.regional', { visits: num(e.detail.visits_in_window) });
     delta = (
-      <span className="delta text-warn">
+      <span className="d-inline-flex align-items-center gap-1 fw-medium text-warning">
         <Icon name="dash" />
         {e.detail.status === 'failing'
           ? t('warning.quota.regionalFailing')
@@ -237,31 +247,31 @@ function EntryRow({ e }: { e: WarningEntry }) {
   } else if (e.kind === 'quota') {
     since = t('warning.quota.national', { month: formatMonth(String(e.detail.month ?? '')) });
     delta = (
-      <span className="delta text-warn">
+      <span className="d-inline-flex align-items-center gap-1 fw-medium text-warning">
         <Icon name="dash" />
         {tn('warning.quota.nationalDays', num(e.detail.field_days))}
       </span>
     );
   } else {
     since = tn('warning.rotation', num(e.detail.count));
-    delta = <span className="muted">{t('app.none')}</span>;
+    delta = <span className="text-secondary">{t('app.none')}</span>;
   }
 
   return (
-    <tr className={severe ? 'row-severe' : undefined}>
-      <td className={severe ? 'rank text-bad strong' : 'rank'}>{e.rank}</td>
-      <th scope="row" className="person">
-        <Link className="link" to={`/equipe/${e.user_id}`}>
+    <tr className={severe ? 'table-danger' : undefined}>
+      <td className={severe ? 'text-danger fw-bold' : 'text-secondary fw-semibold'}>{e.rank}</td>
+      <th scope="row" className="fw-bold">
+        <Link to={`/equipe/${e.user_id}`}>
           {e.full_name}
         </Link>
       </th>
-      <td className="muted nowrap">
+      <td className="text-secondary text-nowrap">
         {e.threshold_days != null ? t('warning.roleThreshold', { role, days: t('unit.daysShort', { count: e.threshold_days }) }) : role}
       </td>
       <td>{e.area || t('app.none')}</td>
       <td>{since}</td>
-      <td className="nowrap">{delta}</td>
-      <td className="muted">{e.supervisor ?? (e.role === 'sc' ? t('warning.reportsToRdp') : t('app.none'))}</td>
+      <td className="text-nowrap">{delta}</td>
+      <td className="text-secondary">{e.supervisor ?? (e.role === 'sc' ? t('warning.reportsToRdp') : t('app.none'))}</td>
     </tr>
   );
 }
@@ -269,30 +279,30 @@ function EntryRow({ e }: { e: WarningEntry }) {
 function Delta({ days, isNew }: { days: number | null; isNew: boolean }) {
   if (days == null) {
     return isNew ? (
-      <span className="delta text-warn">
+      <span className="d-inline-flex align-items-center gap-1 fw-medium text-warning">
         <Icon name="star" />
         {t('warning.delta.new')}
       </span>
     ) : (
-      <span className="muted">{t('app.none')}</span>
+      <span className="text-secondary">{t('app.none')}</span>
     );
   }
   if (days > 0)
     return (
-      <span className="delta text-bad">
+      <span className="d-inline-flex align-items-center gap-1 fw-medium text-danger">
         <Icon name="arrowUp" />
         {t('warning.delta.worse', { days })}
       </span>
     );
   if (days < 0)
     return (
-      <span className="delta text-good">
+      <span className="d-inline-flex align-items-center gap-1 fw-medium text-success">
         <Icon name="arrowDown" />
         {t('warning.delta.better', { days: Math.abs(days) })}
       </span>
     );
   return (
-    <span className="delta muted">
+    <span className="d-inline-flex align-items-center gap-1 fw-medium text-secondary">
       <Icon name="dash" />
       {t('warning.delta.same')}
     </span>

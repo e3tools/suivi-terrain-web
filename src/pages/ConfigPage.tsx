@@ -36,11 +36,11 @@ export function ConfigPage() {
   const [rev, setRev] = useState(0); // bumps after a save so the audit history refreshes
   const saved = () => setRev((n) => n + 1);
   return (
-    <div className="page-inner">
-      <div className="page-head">
-        <div>
-          <h1>{t('config.title')}</h1>
-          {!admin && <p className="page-sub">{t('config.readOnly')}</p>}
+    <div>
+      <div className="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div className="min-w-0">
+          <h1 className="mb-1">{t('config.title')}</h1>
+          {!admin && <p className="text-secondary mb-0">{t('config.readOnly')}</p>}
         </div>
       </div>
       <Thresholds editable={admin} onSaved={saved} />
@@ -88,40 +88,43 @@ function Thresholds({ editable, onSaved }: { editable: boolean; onSaved: () => v
   };
 
   return (
-    <section className="card section-card" aria-labelledby="th-title">
-      <div className="section-head">
-        <h2 id="th-title">{t('config.thresholds')}</h2>
+    <section className="card mb-4" aria-labelledby="th-title">
+      <div className="card-header bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2 id="th-title" className="h5 mb-0">
+          {t('config.thresholds')}
+        </h2>
         <Pill tone="warn" icon="alertCircle">
           {t('config.thresholdsBadge')}
         </Pill>
       </div>
+      <div className="card-body">
       <Notice tone="warn">{t('config.thresholdsNote')}</Notice>
       {res.loading && !res.data && <Loading />}
       {res.error != null && <ErrorBox error={res.error} onRetry={res.reload} />}
       {res.data && (
         <form onSubmit={(e) => void save(e)} noValidate>
-          <div className="table-wrap">
-            <table className="table">
+          <div className="table-responsive mb-3">
+            <table className="table table-hover align-middle mb-0">
               <caption className="visually-hidden">{t('config.thresholds')}</caption>
               <thead>
                 <tr>
-                  <th scope="col">{t('config.col.role')}</th>
-                  <th scope="col">{t('config.col.days')}</th>
-                  <th scope="col">{t('config.col.launch')}</th>
-                  <th scope="col">{t('config.col.updated')}</th>
+                  <th scope="col" className="text-secondary small text-uppercase">{t('config.col.role')}</th>
+                  <th scope="col" className="text-secondary small text-uppercase">{t('config.col.days')}</th>
+                  <th scope="col" className="text-secondary small text-uppercase text-end">{t('config.col.launch')}</th>
+                  <th scope="col" className="text-secondary small text-uppercase">{t('config.col.updated')}</th>
                 </tr>
               </thead>
               <tbody>
                 {res.data.map((th) => (
                   <tr key={th.role}>
                     <th scope="row">
-                      <span className="person">{t(`roleLong.${th.role}`)}</span>
-                      <span className="person-role">{t(`role.${th.role}`)}</span>
+                      <span className="d-block fw-semibold">{t(`roleLong.${th.role}`)}</span>
+                      <span className="d-block text-secondary small fw-normal">{t(`role.${th.role}`)}</span>
                     </th>
                     <td>
                       {editable ? (
                         <input
-                          className="input-num"
+                          className="form-control input-days"
                           type="number"
                           min={1}
                           step={1}
@@ -131,11 +134,11 @@ function Thresholds({ editable, onSaved }: { editable: boolean; onSaved: () => v
                           onChange={(e) => setDraft({ ...draft, [th.role]: e.target.value })}
                         />
                       ) : (
-                        <strong>{th.days}</strong>
+                        <span className="fw-semibold">{th.days}</span>
                       )}
                     </td>
-                    <td className="muted">{th.launch_value}</td>
-                    <td className="muted">
+                    <td className="text-secondary text-end">{th.launch_value}</td>
+                    <td className="text-secondary small">
                       {th.updated_by
                         ? t('config.updatedBy', { name: th.updated_by, date: formatDateTime(th.updated_at) })
                         : t('config.neverUpdated')}
@@ -146,13 +149,13 @@ function Thresholds({ editable, onSaved }: { editable: boolean; onSaved: () => v
             </table>
           </div>
           {error && (
-            <p className="field-error" role="alert">
+            <p className="text-danger small" role="alert">
               {error}
             </p>
           )}
           {saved && <Notice tone="good">{t('config.saved')}</Notice>}
           {editable && (
-            <div className="form-actions">
+            <div className="d-flex justify-content-end">
               <button type="submit" className="btn btn-primary" disabled={busy}>
                 {busy ? t('config.saving') : t('config.saveThresholds')}
               </button>
@@ -160,6 +163,7 @@ function Thresholds({ editable, onSaved }: { editable: boolean; onSaved: () => v
           )}
         </form>
       )}
+      </div>
     </section>
   );
 }
@@ -206,28 +210,35 @@ function Programme({ editable, onSaved }: { editable: boolean; onSaved: () => vo
   const label = (k: keyof ProgrammeConfig) => t(`config.field.${k}` as MessageKey);
 
   return (
-    <section className="card section-card" aria-labelledby="prog-title">
-      <div className="section-head">
-        <h2 id="prog-title">{t('config.programme')}</h2>
+    <section className="card mb-4" aria-labelledby="prog-title">
+      <div className="card-header bg-white">
+        <h2 id="prog-title" className="h5 mb-0">
+          {t('config.programme')}
+        </h2>
       </div>
+      <div className="card-body">
       {res.loading && !res.data && <Loading />}
       {res.error != null && <ErrorBox error={res.error} onRetry={res.reload} />}
       {draft && (
-        <form className="form" onSubmit={(e) => void save(e)} noValidate>
-          <fieldset disabled={!editable} className="plain-fieldset">
-            <div className="field">
-              <label htmlFor="cfg-timezone">{label('timezone')}</label>
-              <input id="cfg-timezone" type="text" value={draft.timezone} onChange={(e) => set('timezone', e.target.value)} aria-describedby="tz-warning" />
+        <form onSubmit={(e) => void save(e)} noValidate>
+          <fieldset disabled={!editable}>
+            <div className="mb-3">
+              <label htmlFor="cfg-timezone" className="form-label fw-semibold">
+                {label('timezone')}
+              </label>
+              <input id="cfg-timezone" type="text" className="form-control mb-2" value={draft.timezone} onChange={(e) => set('timezone', e.target.value)} aria-describedby="tz-warning" />
               <div id="tz-warning">
                 <Notice tone="warn">{t('config.tzWarning')}</Notice>
               </div>
             </div>
-            <fieldset className="field">
-              <legend>{label('working_days')}</legend>
-              <div className="checks">
+            <fieldset className="mb-3">
+              <legend className="form-label fw-semibold fs-6 mb-2">{label('working_days')}</legend>
+              <div>
                 {WEEKDAYS.map((d) => (
-                  <label key={d} className="check">
+                  <div key={d} className="form-check form-check-inline">
                     <input
+                      id={`cfg-day-${d}`}
+                      className="form-check-input"
                       type="checkbox"
                       checked={draft.working_days.includes(d)}
                       onChange={(e) =>
@@ -237,24 +248,31 @@ function Programme({ editable, onSaved }: { editable: boolean; onSaved: () => vo
                         )
                       }
                     />
-                    {t(`weekday.${d}` as MessageKey)}
-                  </label>
+                    <label htmlFor={`cfg-day-${d}`} className="form-check-label">
+                      {t(`weekday.${d}` as MessageKey)}
+                    </label>
+                  </div>
                 ))}
               </div>
             </fieldset>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="cfg-auto_close_time">{label('auto_close_time')}</label>
+            <div className="row g-3">
+              <div className="col-12 col-md-6 col-xl-4">
+                <label htmlFor="cfg-auto_close_time" className="form-label fw-semibold">
+                  {label('auto_close_time')}
+                </label>
                 <input
                   id="cfg-auto_close_time"
+                  className="form-control"
                   type="time"
                   value={draft.auto_close_time.slice(0, 5)}
                   onChange={(e) => set('auto_close_time', e.target.value)}
                 />
               </div>
-              <div className="field">
-                <label htmlFor="cfg-warning_weekday">{label('warning_weekday')}</label>
-                <select id="cfg-warning_weekday" value={draft.warning_weekday} onChange={(e) => set('warning_weekday', Number(e.target.value))}>
+              <div className="col-12 col-md-6 col-xl-4">
+                <label htmlFor="cfg-warning_weekday" className="form-label fw-semibold">
+                  {label('warning_weekday')}
+                </label>
+                <select id="cfg-warning_weekday" className="form-select" value={draft.warning_weekday} onChange={(e) => set('warning_weekday', Number(e.target.value))}>
                   {WEEKDAYS.map((d) => (
                     <option key={d} value={d}>
                       {t(`weekday.${d}` as MessageKey)}
@@ -262,15 +280,20 @@ function Programme({ editable, onSaved }: { editable: boolean; onSaved: () => vo
                   ))}
                 </select>
               </div>
-              <div className="field">
-                <label htmlFor="cfg-warning_time">{label('warning_time')}</label>
-                <input id="cfg-warning_time" type="time" value={draft.warning_time.slice(0, 5)} onChange={(e) => set('warning_time', e.target.value)} />
+              <div className="col-12 col-md-6 col-xl-4">
+                <label htmlFor="cfg-warning_time" className="form-label fw-semibold">
+                  {label('warning_time')}
+                </label>
+                <input id="cfg-warning_time" className="form-control" type="time" value={draft.warning_time.slice(0, 5)} onChange={(e) => set('warning_time', e.target.value)} />
               </div>
               {NUMERIC_FIELDS.map((k) => (
-                <div className="field" key={k}>
-                  <label htmlFor={`cfg-${k}`}>{label(k)}</label>
+                <div className="col-12 col-md-6 col-xl-4 d-flex flex-column" key={k}>
+                  <label htmlFor={`cfg-${k}`} className="form-label fw-semibold">
+                    {label(k)}
+                  </label>
                   <input
                     id={`cfg-${k}`}
+                    className="form-control mt-auto"
                     type="number"
                     min={0}
                     step={1}
@@ -283,16 +306,16 @@ function Programme({ editable, onSaved }: { editable: boolean; onSaved: () => vo
             </div>
           </fieldset>
           {draft.updated_by && (
-            <p className="muted">{t('config.lastUpdate', { name: draft.updated_by, date: formatDateTime(draft.updated_at) })}</p>
+            <p className="text-secondary small mt-3">{t('config.lastUpdate', { name: draft.updated_by, date: formatDateTime(draft.updated_at) })}</p>
           )}
           {error && (
-            <p className="field-error" role="alert">
+            <p className="text-danger small" role="alert">
               {error}
             </p>
           )}
           {saved && <Notice tone="good">{t('config.saved')}</Notice>}
           {editable && (
-            <div className="form-actions">
+            <div className="d-flex justify-content-end mt-3">
               <button type="submit" className="btn btn-primary" disabled={busy}>
                 {busy ? t('config.saving') : t('config.saveProgramme')}
               </button>
@@ -300,6 +323,7 @@ function Programme({ editable, onSaved }: { editable: boolean; onSaved: () => vo
           )}
         </form>
       )}
+      </div>
     </section>
   );
 }
@@ -311,36 +335,42 @@ function History({ rev }: { rev: number }) {
     if (rev > 0) reload();
   }, [rev, reload]);
   return (
-    <section className="card section-card" aria-labelledby="hist-title">
-      <div className="section-head">
-        <h2 id="hist-title">{t('config.history')}</h2>
+    <section className="card mb-4" aria-labelledby="hist-title">
+      <div className="card-header bg-white">
+        <h2 id="hist-title" className="h5 mb-0">
+          {t('config.history')}
+        </h2>
       </div>
-      {res.loading && !res.data && <Loading />}
-      {res.error != null && <ErrorBox error={res.error} onRetry={res.reload} />}
-      {res.data && res.data.length === 0 && <Empty>{t('config.historyEmpty')}</Empty>}
+      {((res.loading && !res.data) || res.error != null || (res.data && res.data.length === 0)) && (
+        <div className="card-body">
+          {res.loading && !res.data && <Loading />}
+          {res.error != null && <ErrorBox error={res.error} onRetry={res.reload} />}
+          {res.data && res.data.length === 0 && <Empty>{t('config.historyEmpty')}</Empty>}
+        </div>
+      )}
       {res.data && res.data.length > 0 && (
-        <div className="table-wrap">
-          <table className="table">
+        <div className="card-body p-0 table-responsive">
+          <table className="table table-hover align-middle mb-0">
             <caption className="visually-hidden">{t('config.history')}</caption>
             <thead>
               <tr>
-                <th scope="col">{t('config.col.key')}</th>
-                <th scope="col">{t('config.col.old')}</th>
-                <th scope="col">{t('config.col.new')}</th>
-                <th scope="col">{t('config.col.by')}</th>
-                <th scope="col">{t('config.col.at')}</th>
+                <th scope="col" className="text-secondary small text-uppercase">{t('config.col.key')}</th>
+                <th scope="col" className="text-secondary small text-uppercase">{t('config.col.old')}</th>
+                <th scope="col" className="text-secondary small text-uppercase">{t('config.col.new')}</th>
+                <th scope="col" className="text-secondary small text-uppercase">{t('config.col.by')}</th>
+                <th scope="col" className="text-secondary small text-uppercase">{t('config.col.at')}</th>
               </tr>
             </thead>
             <tbody>
               {res.data.map((c, i) => (
                 <tr key={i}>
-                  <th scope="row" className="mono">
+                  <th scope="row" className="font-monospace small">
                     {c.key}
                   </th>
-                  <td className="mono">{c.old_value}</td>
-                  <td className="mono">{c.new_value}</td>
+                  <td className="font-monospace small">{c.old_value}</td>
+                  <td className="font-monospace small">{c.new_value}</td>
                   <td>{c.changed_by ?? t('app.none')}</td>
-                  <td className="nowrap">{formatDateTime(c.changed_at)}</td>
+                  <td className="text-nowrap">{formatDateTime(c.changed_at)}</td>
                 </tr>
               ))}
             </tbody>

@@ -1,0 +1,64 @@
+// Bootstrap 5, themed with the Suivi Terrain tokens (spec/reference/README.md).
+// Pages use stock Bootstrap classes; app-specific bits live in the partials below.
+
+$primary: #0f6b63;
+$secondary: #4c5b58;
+$success: #15803d;
+$warning: #9a5b00;
+$danger: #b42318;
+$info: #0f6b63;
+$light: #f3f0ea;
+$dark: #16211f;
+
+$body-bg: #f7f5f1;
+$body-color: #16211f;
+$border-color: #e0dbd2;
+$secondary-color: #4c5b58;
+
+$font-family-sans-serif: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$headings-font-family: 'Archivo', system-ui, sans-serif;
+$headings-font-weight: 700;
+$font-size-base: 1rem;
+$line-height-base: 1.45;
+
+$border-radius: 0.6rem;
+$border-radius-sm: 0.45rem;
+$border-radius-lg: 0.8rem;
+$card-border-color: #e0dbd2;
+$card-cap-bg: #ffffff;
+$input-bg: #ffffff;
+$input-border-color: #cfc8bc;
+$input-padding-y: 0.6rem;
+$input-padding-x: 0.8rem;
+$btn-padding-y: 0.55rem;
+$btn-padding-x: 1rem;
+$btn-font-weight: 600;
+$link-decoration: underline;
+$enable-shadows: false;
+$min-contrast-ratio: 4.5;
+
+@import 'bootstrap/scss/bootstrap';
+
+// Soft status colours for badges and notices (Bootstrap "subtle" pairs, warm palette).
+:root {
+  --st-good-bg: #e7f3ea;
+  --st-warn-bg: #fbf0de;
+  --st-bad-bg: #fbeae8;
+  --st-neutral-bg: #efece6;
+  --st-info-bg: #e6f0ee;
+}
+
+h1, .h1 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
+h2, .h2 { font-size: 1.2rem; font-weight: 600; }
+h3, .h3 { font-size: 1.02rem; font-weight: 600; }
+
+// Long names and e-mails wrap inside cards instead of overflowing them. Tables are excluded:
+// they scroll sideways in .table-responsive, and breaking inside words squeezes them unreadable.
+.card, .card-body, .list-group-item { overflow-wrap: anywhere; }
+.table { overflow-wrap: normal; }
+.table th { white-space: nowrap; }
+.min-w-0 { min-width: 0; }
+
+:focus-visible { outline: 3px solid rgba($primary, 0.6); outline-offset: 2px; }
+
+@import 'app';

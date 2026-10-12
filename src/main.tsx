@@ -6,7 +6,7 @@ import '@fontsource/archivo/700.css';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
-import './styles.css';
+import './styles/theme.scss';
 import { App } from './App';
 import { AuthProvider } from './auth/AuthContext';
 import { I18nProvider, useI18n } from './i18n';

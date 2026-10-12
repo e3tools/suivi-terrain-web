@@ -48,37 +48,37 @@ export function VisitDrawer({
 function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resolution) => void }) {
   const mock = isMock(v);
   return (
-    <div className="visit">
-      <dl className="kv">
-        <dt>{t('visit.person')}</dt>
-        <dd>
+    <div>
+      <dl className="row mb-3">
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.person')}</dt>
+        <dd className="col-sm-8">
           {v.user.full_name} · {t(`role.${v.user.role}`)}
         </dd>
-        <dt>{t('visit.worksite')}</dt>
-        <dd>
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.worksite')}</dt>
+        <dd className="col-sm-8">
           {v.worksite.name} · {v.worksite.village.name}
         </dd>
-        <dt>{t('visit.state')}</dt>
-        <dd>
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.state')}</dt>
+        <dd className="col-sm-8">
           <StatePill state={v.state} />
         </dd>
         {v.unverified_reason && (
           <>
-            <dt>{t('visit.failure')}</dt>
-            <dd className={mock ? 'text-bad' : 'text-warn'}>{failureText(v)}</dd>
+            <dt className="col-sm-4 text-secondary fw-normal">{t('visit.failure')}</dt>
+            <dd className={`col-sm-8 ${mock ? 'text-danger' : 'text-warning'}`}>{failureText(v)}</dd>
           </>
         )}
-        <dt>{t('visit.fieldReason')}</dt>
-        <dd>{reasonText(v)}</dd>
-        <dt>{t('visit.checkin')}</dt>
-        <dd>{formatDateTime(v.checked_in_at)}</dd>
-        <dt>{t('visit.checkout')}</dt>
-        <dd>
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.fieldReason')}</dt>
+        <dd className="col-sm-8">{reasonText(v)}</dd>
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.checkin')}</dt>
+        <dd className="col-sm-8">{formatDateTime(v.checked_in_at)}</dd>
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.checkout')}</dt>
+        <dd className="col-sm-8">
           {v.checked_out_at ? formatDateTime(v.checked_out_at) : t('visit.noCheckout')}
           {v.auto_closed && <> · {t('visit.autoClosed')}</>}
         </dd>
-        <dt>{t('visit.timeOnSite')}</dt>
-        <dd>
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.timeOnSite')}</dt>
+        <dd className="col-sm-8">
           {formatDuration(v.time_on_site_s)}
           {v.short_visit && (
             <>
@@ -89,20 +89,20 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
             </>
           )}
         </dd>
-        <dt>{t('visit.position')}</dt>
-        <dd>
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.position')}</dt>
+        <dd className="col-sm-8">
           {v.checkin.lat != null && v.checkin.lng != null
             ? t('visit.positionValue', { lat: v.checkin.lat.toFixed(5), lng: v.checkin.lng.toFixed(5) })
             : t('visit.noPosition')}
         </dd>
-        <dt>{t('visit.accuracy')}</dt>
-        <dd>{formatMetres(v.checkin.accuracy_m)}</dd>
-        <dt>{t('visit.distance')}</dt>
-        <dd>{formatMetres(v.checkin.distance_m)}</dd>
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.accuracy')}</dt>
+        <dd className="col-sm-8">{formatMetres(v.checkin.accuracy_m)}</dd>
+        <dt className="col-sm-4 text-secondary fw-normal">{t('visit.distance')}</dt>
+        <dd className="col-sm-8">{formatMetres(v.checkin.distance_m)}</dd>
         {v.forms && (
           <>
-            <dt>{t('visit.forms')}</dt>
-            <dd>
+            <dt className="col-sm-4 text-secondary fw-normal">{t('visit.forms')}</dt>
+            <dd className="col-sm-8">
               {v.forms.length === 0
                 ? t('visit.noForms')
                 : v.forms.map((f) => (f.kind === 'record' ? `${f.name} : ${f.label}` : f.name)).join(' · ')}
@@ -111,8 +111,8 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
         )}
         {v.status && (
           <>
-            <dt>{t('visit.status')}</dt>
-            <dd>
+            <dt className="col-sm-4 text-secondary fw-normal">{t('visit.status')}</dt>
+            <dd className="col-sm-8">
               {t(`visit.progress.${v.status.works_progress}`)} ·{' '}
               {t('visit.issueValue', { value: v.status.issue_reported ? t('visit.yes') : t('visit.no') })}
               {v.status.issue_description && <> — {t('app.quote', { text: v.status.issue_description })}</>}
@@ -122,37 +122,37 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
         )}
       </dl>
       {mock && (
-        <p className="device-weight">{t('device.label', { weight: t(`device.${v.user.device_class}`) })}</p>
+        <p className="alert alert-danger fw-semibold py-2 px-3">{t('device.label', { weight: t(`device.${v.user.device_class}`) })}</p>
       )}
 
-      <h3>{t('visit.photo')}</h3>
+      <h3 className="mt-4 mb-2">{t('visit.photo')}</h3>
       <VisitPhoto visitId={v.id} hasPhoto={v.has_photo} alt={t('visit.photoAlt', { name: v.user.full_name, worksite: v.worksite.name })} />
 
-      <h3>{t('visit.flags')}</h3>
+      <h3 className="mt-4 mb-2">{t('visit.flags')}</h3>
       {v.flags.length === 0 ? (
-        <p className="muted">{t('visit.noFlags')}</p>
+        <p className="text-secondary">{t('visit.noFlags')}</p>
       ) : (
-        <ul className="flag-list">
+        <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
           {v.flags.map((f, i) => (
-            <li key={i}>
+            <li key={i} className="d-flex flex-wrap align-items-center gap-2">
               <Pill tone={f.kind === 'mock_location' ? 'bad' : 'warn'} icon="alert">
                 {t(`visit.flag.${f.kind}`)}
-              </Pill>{' '}
-              <span className="muted">{formatDateTime(f.raised_at)}</span>
+              </Pill>
+              <span className="text-secondary small">{formatDateTime(f.raised_at)}</span>
             </li>
           ))}
         </ul>
       )}
 
-      <h3>{t('visit.timeline')}</h3>
-      <ol className="timeline">
+      <h3 className="mt-4 mb-2">{t('visit.timeline')}</h3>
+      <ol className="list-unstyled border-start border-2 ps-3 d-flex flex-column gap-2 mb-4">
         {v.events.map((e, i) => (
-          <li key={i}>
-            <span className="timeline-when">{formatDateTime(e.at)}</span>
-            <span className="timeline-what">
+          <li key={i} className="d-flex flex-column">
+            <span className="text-secondary small">{formatDateTime(e.at)}</span>
+            <span>
               {EVENTS.has(e.event) ? t(`event.${e.event}` as MessageKey) : t('event.unknown')}
               {e.actor && <> {t('visit.eventBy', { actor: e.actor })}</>}
-              {e.note && <span className="timeline-note">{t('app.quote', { text: e.note })}</span>}
+              {e.note && <span className="d-block text-secondary fst-italic">{t('app.quote', { text: e.note })}</span>}
             </span>
           </li>
         ))}
@@ -162,7 +162,7 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
         <ResolveForm visitId={v.id} noteRequired={mock} onResolved={onResolved} />
       ) : (
         v.resolved_by && (
-          <p className="muted">
+          <p className="text-secondary mb-0">
             {t('visit.resolvedBy', { name: v.resolved_by, date: formatDateTime(v.resolved_at) })}
             {v.resolution_note && <> — {t('app.quote', { text: v.resolution_note })}</>}
           </p>
@@ -188,8 +188,8 @@ export function StatePill({ state }: { state: VisitDetail['state'] }) {
 }
 
 function VisitPhoto({ visitId, hasPhoto, alt }: { visitId: string; hasPhoto: boolean; alt: string }) {
-  if (!hasPhoto) return <p className="muted">{t('visit.noPhoto')}</p>;
-  return <AuthImage className="visit-photo" path={`/visits/${visitId}/photo/`} alt={alt} />;
+  if (!hasPhoto) return <p className="text-secondary">{t('visit.noPhoto')}</p>;
+  return <AuthImage className="img-fluid rounded border" path={`/visits/${visitId}/photo/`} alt={alt} />;
 }
 
 function ResolveForm({
@@ -225,14 +225,17 @@ function ResolveForm({
   };
 
   return (
-    <form className="resolve-form" onSubmit={(e) => e.preventDefault()} noValidate>
-      <h3>{t('visit.decision')}</h3>
-      <label htmlFor={noteId}>{noteRequired ? t('visit.note') : t('visit.noteOptional')}</label>
-      <p id={hintId} className="hint">
+    <form className="border-top pt-3" onSubmit={(e) => e.preventDefault()} noValidate>
+      <h3 className="mb-3">{t('visit.decision')}</h3>
+      <label htmlFor={noteId} className="form-label fw-semibold mb-1">
+        {noteRequired ? t('visit.note') : t('visit.noteOptional')}
+      </label>
+      <p id={hintId} className="form-text mt-0 mb-2">
         {t('visit.noteHint')}
       </p>
       <textarea
         id={noteId}
+        className={`form-control ${Boolean(error) && noteRequired && !note.trim() ? 'is-invalid' : ''}`}
         rows={4}
         value={note}
         onChange={(e) => setNote(e.target.value)}
@@ -242,15 +245,15 @@ function ResolveForm({
         maxLength={2000}
       />
       {error && (
-        <p className="field-error" role="alert">
+        <p className="text-danger small mt-2 mb-0" role="alert">
           {error}
         </p>
       )}
-      <div className="review-actions">
+      <div className="d-flex flex-wrap gap-2 mt-3">
         <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => void submit('verified')}>
           {busy === 'verified' ? t('review.working') : t('review.accept')}
         </button>
-        <button type="button" className="btn btn-secondary" disabled={busy !== null} onClick={() => void submit('missed')}>
+        <button type="button" className="btn btn-outline-secondary" disabled={busy !== null} onClick={() => void submit('missed')}>
           {busy === 'missed' ? t('review.working') : t('review.missed')}
         </button>
       </div>

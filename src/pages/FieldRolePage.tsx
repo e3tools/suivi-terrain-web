@@ -5,14 +5,16 @@ import { t } from '../i18n';
 export function FieldRolePage() {
   const { user, signOut } = useAuth();
   return (
-    <div className="login">
-      <main className="login-card" id="main">
-        <p className="brand brand-dark">{t('app.name')}</p>
-        <h1>{t('field.title')}</h1>
-        <p>{t('field.body', { name: user?.full_name ?? '' })}</p>
-        <button type="button" className="btn btn-secondary btn-block" onClick={() => void signOut()}>
-          {t('app.logout')}
-        </button>
+    <div className="min-vh-100 d-flex align-items-center justify-content-center p-3">
+      <main className="card shadow-sm w-100" style={{ maxWidth: '28rem' }} id="main">
+        <div className="card-body p-4 p-sm-5">
+          <p className="brand text-primary mb-3">{t('app.name')}</p>
+          <h1 className="h3 mb-3">{t('field.title')}</h1>
+          <p className="mb-4">{t('field.body', { name: user?.full_name ?? '' })}</p>
+          <button type="button" className="btn btn-outline-secondary w-100" onClick={() => void signOut()}>
+            {t('app.logout')}
+          </button>
+        </div>
       </main>
     </div>
   );

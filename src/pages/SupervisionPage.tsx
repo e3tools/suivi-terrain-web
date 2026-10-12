@@ -51,12 +51,12 @@ export function SupervisionPage() {
       : t('team.titleAll');
 
   return (
-    <div className="page-inner">
-      <div className="page-head">
-        <div>
-          <h1>{title}</h1>
+    <div>
+      <div className="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div className="min-w-0">
+          <h1 className="mb-1">{title}</h1>
           {d && (
-            <p className="page-sub">
+            <p className="text-secondary mb-0">
               {t('team.subtitle', {
                 size: wide && !supervisor ? tn('team.sizeAll', d.rows.length) : tn('team.size', d.rows.length),
                 week: t('unit.week', { week: isoWeek(d.today) }),
@@ -66,10 +66,13 @@ export function SupervisionPage() {
           )}
         </div>
         {wide && (
-          <div className="page-tools">
-            <label htmlFor="supervisor-pick">{t('team.supervisorPicker')}</label>
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <label htmlFor="supervisor-pick" className="form-label fw-semibold mb-0">
+              {t('team.supervisorPicker')}
+            </label>
             <select
               id="supervisor-pick"
+              className="form-select w-auto mw-100"
               value={supervisor ?? ''}
               onChange={(e) => {
                 const next = new URLSearchParams(params);
@@ -93,8 +96,11 @@ export function SupervisionPage() {
       {presence.error != null && <ErrorBox error={presence.error} onRetry={presence.reload} />}
 
       {d && (
-        <div className="stats">
+        <div className="row g-3 mb-4">
+          <div className="col-6 col-lg-3">
           <StatTile tone="bad" label={t('team.stat.over')} value={d.stats.over_threshold} sub={t('team.stat.overSub')} />
+          </div>
+          <div className="col-6 col-lg-3">
           <StatTile
             tone="warn"
             label={t('team.stat.review')}
@@ -105,6 +111,8 @@ export function SupervisionPage() {
                 : t('team.stat.reviewSubNone', { hours: d.review_sla_hours })
             }
           />
+          </div>
+          <div className="col-6 col-lg-3">
           <StatTile
             tone="good"
             label={t('team.stat.visited')}
@@ -113,6 +121,8 @@ export function SupervisionPage() {
               count: d.stats.active_worksites,
             })}
           />
+          </div>
+          <div className="col-6 col-lg-3">
           <StatTile
             tone="neutral"
             label={t('team.stat.paused')}
@@ -123,27 +133,31 @@ export function SupervisionPage() {
                 : t('team.stat.pausedSubNone')
             }
           />
+          </div>
         </div>
       )}
 
-      <div className={user?.role === 'sc' ? 'split' : 'split split-single'}>
+      <div className="row g-4">
         {d && (
-          <section className="card card-table" aria-label={t('team.table.caption')}>
+          <div className={user?.role === 'sc' ? 'col-12 col-xl-8' : 'col-12'}>
+          <section className="card" aria-label={t('team.table.caption')}>
             {d.rows.length === 0 ? (
-              <Empty>{t('team.empty')}</Empty>
+              <div className="card-body">
+                <Empty>{t('team.empty')}</Empty>
+              </div>
             ) : (
-              <div className="table-wrap">
-                <table className="table team-table">
+              <div className="table-responsive">
+                <table className="table table-hover align-middle mb-0">
                   <caption className="visually-hidden">{t('team.table.caption')}</caption>
                   <thead>
-                    <tr>
+                    <tr className="text-secondary small text-uppercase">
                       <th scope="col">{t(wide && !supervisor ? 'team.col.personAll' : 'team.col.person')}</th>
                       <th scope="col">{t('team.col.lastVerified')}</th>
-                      <th scope="col" className="num">
+                      <th scope="col" className="text-end">
                         <abbr title={t('team.col.fourWeeksLong')}>{t('team.col.fourWeeks')}</abbr>
                       </th>
-                      <th scope="col" className="num">{t('team.col.worksites')}</th>
-                      <th scope="col" className="num">
+                      <th scope="col" className="text-end">{t('team.col.worksites')}</th>
+                      <th scope="col" className="text-end">
                         <abbr title={t('team.col.onSiteLong')}>{t('team.col.onSite')}</abbr>
                       </th>
                       <th scope="col">{t('team.col.status')}</th>
@@ -154,29 +168,29 @@ export function SupervisionPage() {
                   </thead>
                   <tbody>
                     {d.rows.map((r) => (
-                      <tr key={r.user_id} className={r.paused ? 'row-paused' : undefined}>
-                        <th scope="row">
+                      <tr key={r.user_id} className={r.paused ? 'table-light text-secondary' : undefined}>
+                        <th scope="row" className={r.paused ? 'text-secondary' : undefined}>
                           <Link
-                            className="person link"
+                            className={r.paused ? 'link-secondary fw-semibold' : 'fw-semibold'}
                             to={`/equipe/${r.user_id}`}
                             aria-label={t('team.openProfile', { name: r.full_name })}
                           >
                             {r.full_name}
                           </Link>
-                          <span className="person-role">{t(`role.${r.role}`)}</span>
+                          <span className="d-block small text-secondary fw-normal">{t(`role.${r.role}`)}</span>
                         </th>
                         <td
-                          className={r.flagged ? 'days text-bad strong' : 'days'}
+                          className={r.flagged ? 'text-nowrap text-danger fw-semibold' : 'text-nowrap'}
                           title={r.last_verified_on ? t('team.lastVerifiedOn', { date: formatDate(r.last_verified_on, 'long') }) : undefined}
                         >
                           {r.last_verified_on ? formatDays(r.days_since) : t('team.lastVerifiedNever')}
                         </td>
-                        <td className="num">{r.verified_last_4_weeks}</td>
-                        <td className="num nowrap">{t('unit.xOfY', { x: r.worksites_visited, y: r.worksites_assigned })}</td>
-                        <td className="num nowrap">
+                        <td className="text-end">{r.verified_last_4_weeks}</td>
+                        <td className="text-end text-nowrap">{t('unit.xOfY', { x: r.worksites_visited, y: r.worksites_assigned })}</td>
+                        <td className="text-end text-nowrap">
                           {formatDuration(r.median_time_on_site_s)}
                           {r.short_visits_4w > 0 && (
-                            <span className="text-warn small" title={t('team.shortVisitsTitle', { count: r.short_visits_4w })}>
+                            <span className="text-warning small" title={t('team.shortVisitsTitle', { count: r.short_visits_4w })}>
                               {' · '}
                               {t('team.shortVisits', { count: r.short_visits_4w })}
                             </span>
@@ -185,10 +199,10 @@ export function SupervisionPage() {
                         <td>
                           <StatusPill row={r} />
                         </td>
-                        <td className="actions">
+                        <td className="text-end">
                           <button
                             type="button"
-                            className="btn btn-ghost btn-sm"
+                            className="btn btn-outline-secondary btn-sm"
                             onClick={() => setPausing(r)}
                             aria-label={t('team.pauseFor', { name: r.full_name })}
                           >
@@ -201,13 +215,18 @@ export function SupervisionPage() {
                 </table>
               </div>
             )}
-            <p className="table-note">{t('team.pausedNote')}</p>
+            <div className="card-footer bg-white text-secondary small">{t('team.pausedNote')}</div>
           </section>
+          </div>
         )}
         {user?.role === 'sc' && (
-          <aside className="card rail">
-            <ReviewQueue variant="rail" onChange={refresh} />
-          </aside>
+          <div className="col-12 col-xl-4">
+            <aside className="card">
+              <div className="card-body">
+                <ReviewQueue variant="rail" onChange={refresh} />
+              </div>
+            </aside>
+          </div>
         )}
       </div>
 

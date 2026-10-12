@@ -1,0 +1,38 @@
+// Page-specific styles (pages-warning). Prefer Bootstrap utilities; keep this short.
+
+// Weekly warning: the "of N" suffix next to a stat-tile value reads as body text, not a number.
+.band-of {
+  font-family: $font-family-sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: $secondary;
+}
+
+// Baseline: the per-role histograms are hand-drawn SVG.
+.hist-svg { width: 100%; height: auto; display: block; }
+.hist-bar { fill: $primary; }
+.hist-over { fill: $danger; }
+.hist-axis { stroke: $border-color; }
+.hist-threshold { stroke: $body-color; stroke-dasharray: 4 3; }
+.hist-count,
+.hist-tick { font-size: 11px; font-family: $font-family-sans-serif; }
+.hist-count { fill: $body-color; }
+.hist-tick { fill: $secondary; }
+
+// Baseline: the collapsible table uses <details>; make its summary a comfortable tap target.
+.baseline-details > summary {
+  cursor: pointer;
+  min-height: 44px;
+  border-bottom: 0;
+}
+.baseline-details[open] > summary { border-bottom: $card-border-width solid $card-border-color; }
+
+// High risk: the proposer's reason, quoted with a warning-coloured edge.
+.hr-reason {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid $warning;
+  background: var(--st-warn-bg);
+  border-radius: 0 $border-radius-sm $border-radius-sm 0;
+  white-space: pre-wrap;
+}
+.hr-reason-cell { min-width: 12rem; max-width: 22rem; }

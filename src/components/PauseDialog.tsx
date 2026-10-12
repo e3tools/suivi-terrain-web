@@ -88,17 +88,29 @@ export function PauseDialog({
 
   return (
     <Modal title={t('pause.title', { name })} onClose={onClose}>
-      <p className="muted">{t('pause.intro', { max: maxDays })}</p>
-      <form className="form" onSubmit={(e) => void submit(e)} noValidate>
-        <div className="form-row">
-          <div className="field">
-            <label htmlFor={ids.start}>{t('pause.startsOn')}</label>
-            <input id={ids.start} type="date" value={startsOn} onChange={(e) => setStartsOn(e.target.value)} aria-describedby={describedBy} />
+      <p className="text-secondary">{t('pause.intro', { max: maxDays })}</p>
+      <form onSubmit={(e) => void submit(e)} noValidate>
+        <div className="row g-3 mb-3">
+          <div className="col-12 col-sm-6">
+            <label className="form-label fw-semibold" htmlFor={ids.start}>
+              {t('pause.startsOn')}
+            </label>
+            <input
+              id={ids.start}
+              className="form-control"
+              type="date"
+              value={startsOn}
+              onChange={(e) => setStartsOn(e.target.value)}
+              aria-describedby={describedBy}
+            />
           </div>
-          <div className="field">
-            <label htmlFor={ids.end}>{t('pause.endsOn')}</label>
+          <div className="col-12 col-sm-6">
+            <label className="form-label fw-semibold" htmlFor={ids.end}>
+              {t('pause.endsOn')}
+            </label>
             <input
               id={ids.end}
+              className="form-control"
               type="date"
               value={endsOn}
               min={startsOn || undefined}
@@ -108,13 +120,16 @@ export function PauseDialog({
             />
           </div>
         </div>
-        <div className="field">
-          <label htmlFor={ids.reason}>{t('pause.reason')}</label>
-          <p className="hint" id={ids.hint}>
+        <div className="mb-3">
+          <label className="form-label fw-semibold mb-0" htmlFor={ids.reason}>
+            {t('pause.reason')}
+          </label>
+          <p className="form-text mt-0 mb-2" id={ids.hint}>
             {t('pause.reasonHint')}
           </p>
           <textarea
             id={ids.reason}
+            className="form-control"
             rows={3}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -123,53 +138,65 @@ export function PauseDialog({
           />
         </div>
         {error && (
-          <p className="field-error" id={ids.err} role="alert">
+          <p className="text-danger small fw-semibold" id={ids.err} role="alert">
             {error}
           </p>
         )}
         {saved && <Notice tone="good">{t('pause.saved')}</Notice>}
-        <div className="form-actions">
+        <div className="d-flex flex-wrap gap-2 mb-4">
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {busy ? t('pause.submitting') : t('pause.submit')}
           </button>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
+          <button type="button" className="btn btn-outline-secondary" onClick={onClose}>
             {t('app.close')}
           </button>
         </div>
       </form>
 
-      <h3>{t('pause.existing')}</h3>
+      <h3 className="h6 fw-semibold">{t('pause.existing')}</h3>
       {pauses.loading && !pauses.data && <Loading />}
       {pauses.error != null && <ErrorBox error={pauses.error} onRetry={pauses.reload} />}
-      {pauses.data && pauses.data.length === 0 && <p className="muted">{t('pause.none')}</p>}
-      <ul className="pause-list">
-        {pauses.data?.map((p) => {
-          const active = !p.cancelled_at && (!p.ends_on || p.ends_on >= today);
-          return (
-            <li key={p.id} className={p.cancelled_at ? 'is-cancelled' : undefined}>
-              <div>
-                <strong>{t('pause.range', { start: formatDate(p.starts_on, 'long'), end: formatDate(p.ends_on, 'long') })}</strong>
-                <p>{p.reason}</p>
-                <p className="muted">
-                  {t('pause.setBy', { name: p.set_by })}
-                  {p.cancelled_by && <> · {t('pause.cancelledBy', { name: p.cancelled_by })}</>}
-                </p>
-              </div>
-              {p.cancelled_at ? (
-                <Pill tone="neutral" icon="x">
-                  {t('pause.cancelled')}
-                </Pill>
-              ) : (
-                active && (
-                  <button type="button" className="btn btn-secondary btn-sm" disabled={cancelling === p.id} onClick={() => void cancel(p)}>
-                    {t('pause.cancel')}
-                  </button>
-                )
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {pauses.data && pauses.data.length === 0 && <p className="text-secondary mb-0">{t('pause.none')}</p>}
+      {!!pauses.data?.length && (
+        <ul className="list-group">
+          {pauses.data.map((p) => {
+            const active = !p.cancelled_at && (!p.ends_on || p.ends_on >= today);
+            return (
+              <li
+                key={p.id}
+                className={`list-group-item d-flex flex-wrap align-items-start justify-content-between gap-2${p.cancelled_at ? ' text-secondary bg-light' : ''}`}
+              >
+                <div className="min-w-0 flex-grow-1">
+                  <strong>
+                    {t('pause.range', { start: formatDate(p.starts_on, 'long'), end: formatDate(p.ends_on, 'long') })}
+                  </strong>
+                  <p className="mb-1">{p.reason}</p>
+                  <p className="text-secondary small mb-0">
+                    {t('pause.setBy', { name: p.set_by })}
+                    {p.cancelled_by && <> · {t('pause.cancelledBy', { name: p.cancelled_by })}</>}
+                  </p>
+                </div>
+                {p.cancelled_at ? (
+                  <Pill tone="neutral" icon="x">
+                    {t('pause.cancelled')}
+                  </Pill>
+                ) : (
+                  active && (
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary btn-sm"
+                      disabled={cancelling === p.id}
+                      onClick={() => void cancel(p)}
+                    >
+                      {t('pause.cancel')}
+                    </button>
+                  )
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Modal>
   );
 }

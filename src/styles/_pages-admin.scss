@@ -1,0 +1,7 @@
+// Page-specific styles (pages-admin). Prefer Bootstrap utilities; keep this short.
+
+// Config thresholds: the days input stays narrow inside its table cell.
+.input-days { max-width: 7rem; }
+
+// Coordinates: a long dispersion badge may wrap instead of overflowing on phones.
+.badge-wrap .status-badge { white-space: normal; }

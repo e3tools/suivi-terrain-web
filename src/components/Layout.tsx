@@ -18,45 +18,53 @@ export function Layout() {
 
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a className="visually-hidden-focusable btn btn-light" href="#main">
         {t('app.skip')}
       </a>
-      <header className="topbar">
-        <div className="topbar-left">
-          <span className="brand">{t('app.name')}</span>
-          {section && <span className="topbar-section">{t(section.label)}</span>}
-        </div>
-        <div className="topbar-right">
-          <span className="topbar-user">{who}</span>
-          <label className="visually-hidden" htmlFor="locale">
-            {t('app.language')}
-          </label>
-          <select
-            id="locale"
-            className="topbar-select"
-            value={locale}
-            onChange={(e) => setLocale(e.target.value as 'fr' | 'en')}
-          >
-            <option value="fr">FR</option>
-            <option value="en">EN</option>
-          </select>
-          <button type="button" className="topbar-btn" onClick={() => void signOut()}>
-            {t('app.logout')}
-          </button>
+      <header className="navbar navbar-dark bg-dark">
+        <div className="container-xxl flex-wrap gap-2">
+          <span className="navbar-brand brand mb-0">
+            {t('app.name')}
+            {section && <span className="text-white-50 fw-normal ms-2 d-none d-sm-inline">· {t(section.label)}</span>}
+          </span>
+          <div className="d-flex flex-wrap align-items-center gap-2 ms-auto">
+            <span className="text-white-50 small text-truncate" style={{ maxWidth: '22rem' }} title={who}>
+              {who}
+            </span>
+            <label className="visually-hidden" htmlFor="locale">
+              {t('app.language')}
+            </label>
+            <select
+              id="locale"
+              className="form-select form-select-sm w-auto bg-dark text-white border-secondary"
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as 'fr' | 'en')}
+            >
+              <option value="fr">FR</option>
+              <option value="en">EN</option>
+            </select>
+            <button type="button" className="btn btn-outline-light btn-sm" onClick={() => void signOut()}>
+              {t('app.logout')}
+            </button>
+          </div>
         </div>
       </header>
       {items.length > 1 && (
-        <nav className="subnav" aria-label={t('nav.label')}>
-          <ul>
-            {items.map((n) => (
-              <li key={n.path}>
-                <NavLink to={n.path}>{t(n.label)}</NavLink>
-              </li>
-            ))}
-          </ul>
+        <nav className="bg-white border-bottom" aria-label={t('nav.label')}>
+          <div className="container-xxl">
+            <ul className="nav nav-underline flex-nowrap overflow-auto">
+              {items.map((n) => (
+                <li className="nav-item" key={n.path}>
+                  <NavLink to={n.path} className="nav-link text-nowrap py-3">
+                    {t(n.label)}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
         </nav>
       )}
-      <main id="main" className="page" tabIndex={-1}>
+      <main id="main" className="container-xxl py-4" tabIndex={-1}>
         <Outlet />
       </main>
     </>

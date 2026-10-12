@@ -34,7 +34,7 @@ export function AuthImage({
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [path]);
-  if (failed) return fallback !== undefined ? <>{fallback}</> : <p className="muted">{t('visit.photoError')}</p>;
+  if (failed) return fallback !== undefined ? <>{fallback}</> : <p className="text-secondary small mb-0">{t('visit.photoError')}</p>;
   if (!url) return <div className={`img-placeholder ${className ?? ''}`} role="status" aria-label={t('app.loading')} />;
   return <img className={className} src={url} alt={alt} />;
 }

@@ -19,69 +19,69 @@ export function HighRiskPage() {
   };
 
   return (
-    <div className="page-inner">
-      <div className="page-head">
-        <div>
-          <h1>{t('highRisk.title')}</h1>
-          <p className="page-sub">{t('highRisk.subtitle')}</p>
+    <>
+      <div className="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div className="min-w-0">
+          <h1 className="mb-1">{t('highRisk.title')}</h1>
+          <p className="text-secondary mb-0">{t('highRisk.subtitle')}</p>
         </div>
       </div>
 
-      <section className="section" aria-labelledby="hr-pending">
-        <h2 id="hr-pending">{t('highRisk.pending')}</h2>
+      <section className="mb-4" aria-labelledby="hr-pending">
+        <h2 id="hr-pending" className="h5 mb-3">{t('highRisk.pending')}</h2>
         {pending.loading && !pending.data && <Loading />}
         {pending.error != null && <ErrorBox error={pending.error} onRetry={pending.reload} />}
         {pending.data && pending.data.length === 0 && <Empty>{t('highRisk.emptyPending')}</Empty>}
-        <ul className="cards-grid">
+        <ul className="list-unstyled row g-3 mb-0">
           {pending.data?.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} className="col-12 col-md-6 col-xl-4">
               <PendingCard change={c} onDecided={onDecided} />
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="section" aria-labelledby="hr-history">
-        <h2 id="hr-history">{t('highRisk.history')}</h2>
+      <section className="mb-4" aria-labelledby="hr-history">
+        <h2 id="hr-history" className="h5 mb-3">{t('highRisk.history')}</h2>
         {history.loading && !history.data && <Loading />}
         {history.error != null && <ErrorBox error={history.error} onRetry={history.reload} />}
         {history.data && decided.length === 0 && <Empty>{t('highRisk.emptyHistory')}</Empty>}
         {decided.length > 0 && (
-          <div className="card card-table">
-            <div className="table-wrap">
-              <table className="table">
+          <div className="card">
+            <div className="card-body p-0 table-responsive">
+              <table className="table table-hover align-middle mb-0">
                 <caption className="visually-hidden">{t('highRisk.history')}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">{t('highRisk.col.worksite')}</th>
-                    <th scope="col">{t('highRisk.col.change')}</th>
-                    <th scope="col">{t('highRisk.col.reason')}</th>
-                    <th scope="col">{t('highRisk.col.proposed')}</th>
-                    <th scope="col">{t('highRisk.col.decision')}</th>
-                    <th scope="col">{t('highRisk.col.reviewDue')}</th>
+                    <th scope="col" className="text-secondary small text-uppercase">{t('highRisk.col.worksite')}</th>
+                    <th scope="col" className="text-secondary small text-uppercase">{t('highRisk.col.change')}</th>
+                    <th scope="col" className="text-secondary small text-uppercase">{t('highRisk.col.reason')}</th>
+                    <th scope="col" className="text-secondary small text-uppercase">{t('highRisk.col.proposed')}</th>
+                    <th scope="col" className="text-secondary small text-uppercase">{t('highRisk.col.decision')}</th>
+                    <th scope="col" className="text-secondary small text-uppercase">{t('highRisk.col.reviewDue')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {decided.map((c) => (
                     <tr key={c.id}>
                       <th scope="row">
-                        <span className="person">{c.worksite.name}</span>
-                        <span className="person-role">
+                        <span className="d-block fw-bold">{c.worksite.name}</span>
+                        <span className="d-block text-secondary small fw-normal">
                           {c.worksite.village.name} · {c.worksite.commune}
                         </span>
                       </th>
                       <td>{c.to_value ? t('highRisk.toTrue') : t('highRisk.toFalse')}</td>
-                      <td className="reason-cell">{c.reason}</td>
-                      <td className="muted">{t('highRisk.proposedBy', { name: c.proposed_by, date: formatDateTime(c.proposed_at) })}</td>
+                      <td className="hr-reason-cell">{c.reason}</td>
+                      <td className="text-secondary">{t('highRisk.proposedBy', { name: c.proposed_by, date: formatDateTime(c.proposed_at) })}</td>
                       <td>
                         <StatusPill status={c.status} />
                         {c.approved_by && (
-                          <span className="muted block">
+                          <span className="d-block text-secondary small mt-1">
                             {t('highRisk.decidedBy', { name: c.approved_by, date: formatDateTime(c.decided_at) })}
                           </span>
                         )}
                       </td>
-                      <td className="nowrap">{c.review_due_on ? formatDate(c.review_due_on, 'long') : t('app.none')}</td>
+                      <td className="text-nowrap">{c.review_due_on ? formatDate(c.review_due_on, 'long') : t('app.none')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -90,7 +90,7 @@ export function HighRiskPage() {
           </div>
         )}
       </section>
-    </div>
+    </>
   );
 }
 
@@ -129,28 +129,30 @@ function PendingCard({ change: c, onDecided }: { change: HighRiskChange; onDecid
     }
   };
   return (
-    <article className="card hr-card">
-      <h3>{c.worksite.name}</h3>
-      <p className="muted">
-        {t('highRisk.worksite', { name: c.worksite.code || c.worksite.name, village: c.worksite.village.name, commune: c.worksite.commune })}
-      </p>
-      <p>
-        <Pill tone={c.to_value ? 'bad' : 'good'} icon={c.to_value ? 'alert' : 'check'}>
-          {c.to_value ? t('highRisk.toTrue') : t('highRisk.toFalse')}
-        </Pill>
-      </p>
-      <p className="hr-reason-label">{t('highRisk.reason')}</p>
-      <blockquote className="hr-reason">{c.reason}</blockquote>
-      <p className="muted">{t('highRisk.proposedBy', { name: c.proposed_by, date: formatDateTime(c.proposed_at) })}</p>
-      {c.review_due_on && <p className="muted">{t('highRisk.reviewDue', { date: formatDate(c.review_due_on, 'long') })}</p>}
-      {error && <Notice tone="bad">{error}</Notice>}
-      <div className="review-actions">
-        <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => void decide('approve')}>
-          {busy === 'approve' ? t('highRisk.working') : t('highRisk.approve')}
-        </button>
-        <button type="button" className="btn btn-secondary" disabled={busy !== null} onClick={() => void decide('reject')}>
-          {busy === 'reject' ? t('highRisk.working') : t('highRisk.reject')}
-        </button>
+    <article className="card h-100">
+      <div className="card-body d-flex flex-column gap-2">
+        <h3 className="mb-0">{c.worksite.name}</h3>
+        <p className="text-secondary mb-0">
+          {t('highRisk.worksite', { name: c.worksite.code || c.worksite.name, village: c.worksite.village.name, commune: c.worksite.commune })}
+        </p>
+        <p className="mb-0">
+          <Pill tone={c.to_value ? 'bad' : 'good'} icon={c.to_value ? 'alert' : 'check'}>
+            {c.to_value ? t('highRisk.toTrue') : t('highRisk.toFalse')}
+          </Pill>
+        </p>
+        <p className="text-secondary small fw-semibold text-uppercase mt-1 mb-0">{t('highRisk.reason')}</p>
+        <blockquote className="hr-reason mb-0">{c.reason}</blockquote>
+        <p className="text-secondary mb-0">{t('highRisk.proposedBy', { name: c.proposed_by, date: formatDateTime(c.proposed_at) })}</p>
+        {c.review_due_on && <p className="text-secondary mb-0">{t('highRisk.reviewDue', { date: formatDate(c.review_due_on, 'long') })}</p>}
+        {error && <Notice tone="bad">{error}</Notice>}
+        <div className="d-flex flex-wrap gap-2 mt-auto pt-2">
+          <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => void decide('approve')}>
+            {busy === 'approve' ? t('highRisk.working') : t('highRisk.approve')}
+          </button>
+          <button type="button" className="btn btn-outline-secondary" disabled={busy !== null} onClick={() => void decide('reject')}>
+            {busy === 'reject' ? t('highRisk.working') : t('highRisk.reject')}
+          </button>
+        </div>
       </div>
     </article>
   );

@@ -52,8 +52,8 @@ export function SiteMap({
 
   return (
     <div>
-      <div ref={el} className="site-map" role="img" aria-label={t('worksite.map.label', { name })} />
-      <p className="muted small">
+      <div ref={el} className="site-map z-0 mb-2" role="img" aria-label={t('worksite.map.label', { name })} />
+      <p className="text-secondary small mb-0">
         {t('worksite.map.legend', { radius: toleranceM })} · {latitude.toFixed(6)}, {longitude.toFixed(6)}
       </p>
     </div>

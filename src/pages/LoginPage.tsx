@@ -29,36 +29,52 @@ export function LoginPage() {
   };
 
   return (
-    <div className="login">
-      <main className="login-card" id="main">
-        <p className="brand brand-dark">{t('app.name')}</p>
-        <h1>{t('login.title')}</h1>
-        <p className="muted">{t('login.subtitle')}</p>
-        {expired && <Notice tone="warn">{t('login.sessionExpired')}</Notice>}
-        <form className="form" onSubmit={(e) => void submit(e)} noValidate>
-          <div className="field">
-            <label htmlFor="username">{t('login.username')}</label>
-            <input id="username" type="email" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
-          </div>
-          <div className="field">
-            <label htmlFor="password">{t('login.password')}</label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          {error && (
-            <p className="field-error" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-            {busy ? t('login.submitting') : t('login.submit')}
-          </button>
-        </form>
+    <div className="min-vh-100 d-flex align-items-center justify-content-center p-3 bg-body">
+      <main className="card shadow-sm w-100" style={{ maxWidth: '26rem' }} id="main">
+        <div className="card-body p-4 p-sm-5">
+          <p className="brand text-primary mb-3">{t('app.name')}</p>
+          <h1 className="h3 mb-1">{t('login.title')}</h1>
+          <p className="text-secondary mb-4">{t('login.subtitle')}</p>
+          {expired && <Notice tone="warn">{t('login.sessionExpired')}</Notice>}
+          <form onSubmit={(e) => void submit(e)} noValidate>
+            <div className="mb-3">
+              <label className="form-label fw-semibold" htmlFor="username">
+                {t('login.username')}
+              </label>
+              <input
+                id="username"
+                className={`form-control form-control-lg ${error ? 'is-invalid' : ''}`}
+                type="email"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoFocus
+              />
+            </div>
+            <div className="mb-3">
+              <label className="form-label fw-semibold" htmlFor="password">
+                {t('login.password')}
+              </label>
+              <input
+                id="password"
+                className={`form-control form-control-lg ${error ? 'is-invalid' : ''}`}
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            {error && (
+              <div className="alert alert-danger py-2" role="alert">
+                <span className="text-body">{error}</span>
+              </div>
+            )}
+            <button type="submit" className="btn btn-primary btn-lg w-100" disabled={busy}>
+              {busy && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
+              {busy ? t('login.submitting') : t('login.submit')}
+            </button>
+          </form>
+        </div>
       </main>
     </div>
   );
