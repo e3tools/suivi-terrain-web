@@ -4,6 +4,7 @@ import { api, downloadFile } from '../api/client';
 import type { WarningEntry, WarningPayload, WarningSummary } from '../api/types';
 import { isRdpOrAdmin, useAuth } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
+import { StatTile } from '../components/StatTile';
 import { Empty, ErrorBox, Loading, Notice } from '../components/States';
 import { formatDate, formatDateRange, formatDateTime, formatMonth, formatDays, isoWeek, t, tn } from '../i18n';
 import { errorMessage, exportErrorMessage } from '../lib/errors';
@@ -172,18 +173,18 @@ export function WarningPage() {
           </div>
           <div className="card-body">
             <div className="row g-3">
-              <div className="col-6 col-lg-3">
+              <div className="col-12 col-sm-6 col-lg-3">
                 <p className="text-secondary small fw-semibold text-uppercase mb-1">{t('warning.activity.checkins')}</p>
                 <p className="stat-value mb-0">{w.activity.checkins}</p>
                 <p className="text-secondary small mb-0">
                   {t('warning.activity.verified', { count: w.activity.checkins_verified })}
                 </p>
               </div>
-              <div className="col-6 col-lg-3">
+              <div className="col-12 col-sm-6 col-lg-3">
                 <p className="text-secondary small fw-semibold text-uppercase mb-1">{t('warning.activity.newSites')}</p>
                 <p className="stat-value mb-0">{w.activity.new_sites}</p>
               </div>
-              <div className="col-6 col-lg-3">
+              <div className="col-12 col-sm-6 col-lg-3">
                 <p className="text-secondary small fw-semibold text-uppercase mb-1">{t('warning.activity.positions')}</p>
                 <p className="stat-value mb-0">{w.activity.pending_positions}</p>
                 {w.activity.pending_positions > 0 && (user?.role === 'sc' || user?.role === 'admin') && (
@@ -237,13 +238,8 @@ function SummaryBand({ w }: { w: WarningPayload }) {
     <section className="mb-4" aria-label={t('nav.warning')}>
       <div className="row g-3">
         {tiles.map((tile) => (
-          <div key={tile.label} className="col-6 col-lg">
-            <div className="card stat-tile st-neutral h-100">
-              <div className="card-body">
-                <p className="text-secondary small fw-semibold text-uppercase mb-1">{tile.label}</p>
-                <p className="stat-value mb-0">{tile.value}</p>
-              </div>
-            </div>
+          <div key={tile.label} className="col-12 col-sm-6 col-lg">
+            <StatTile tone="neutral" icon="people" label={tile.label} value={tile.value} />
           </div>
         ))}
       </div>

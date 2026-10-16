@@ -13,10 +13,14 @@ follow `../spec/docs/05-ux-flows.md` and the reference images in `../spec/refere
 - Every string goes through `t()`; `src/i18n/fr.ts` is the source and `en.ts` is typed
   `Record<MessageKey, string>`, so a missing key fails the build.
 
-## Styling: Bootstrap 5
+## Styling: AdminLTE 4 (Bootstrap 5)
 
-Since 2026-10-12 the UI uses **Bootstrap 5.3** compiled with Sass (`src/styles/theme.scss`: the
-Suivi Terrain colours and fonts as Bootstrap variables). Write markup with stock Bootstrap classes
+Since 2026-10-16 the UI uses **AdminLTE 4** on **Bootstrap 5.3**, compiled with Sass
+(`src/styles/theme.scss`: the Suivi Terrain colours and fonts as Bootstrap variables, then
+`admin-lte/src/scss/adminlte`, plus Bootstrap Icons). `Layout.tsx` is the AdminLTE shell
+(`app-wrapper`, `app-header`, dark `app-sidebar` with `nav-icon bi-*` from `nav.ts`); the sidebar
+state is body classes (`sidebar-collapse` desktop, `sidebar-open` phone) set from React, AdminLTE's
+JS is not loaded. `StatTile` is an AdminLTE info-box. Write markup with stock Bootstrap classes
 (cards, tables in `.table-responsive`, `form-control`, `btn`, `row g-3`, utilities). App-specific
 bits: `src/styles/_app.scss` (status badges `.status-badge st-<tone>` via `Pill`, stat tiles,
 native `<dialog>` modal/drawer, map pin) and small per-area partials (`_pages-*.scss`). Long text

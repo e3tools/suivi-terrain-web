@@ -29,12 +29,18 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-vh-100 d-flex align-items-center justify-content-center p-3 bg-body">
-      <main className="card shadow-sm w-100" style={{ maxWidth: '26rem' }} id="main">
-        <div className="card-body p-4 p-sm-5">
-          <p className="brand text-primary mb-3">{t('app.name')}</p>
-          <h1 className="h3 mb-1">{t('login.title')}</h1>
-          <p className="text-secondary mb-4">{t('login.subtitle')}</p>
+    <div className="login-page bg-body-secondary min-vh-100 d-flex align-items-center justify-content-center p-3">
+      <main className="login-box w-100" style={{ maxWidth: '26rem' }} id="main">
+        <div className="card card-outline card-primary shadow-sm">
+          <div className="card-header text-center py-3">
+            <p className="brand h3 mb-0 text-primary">
+              <i className="bi bi-geo-alt-fill me-2" aria-hidden="true" />
+              {t('app.name')}
+            </p>
+          </div>
+        <div className="card-body p-4">
+          <h1 className="h5 mb-1 text-center">{t('login.title')}</h1>
+          <p className="text-secondary mb-4 text-center">{t('login.subtitle')}</p>
           {expired && <Notice tone="warn">{t('login.sessionExpired')}</Notice>}
           <form onSubmit={(e) => void submit(e)} noValidate>
             <div className="mb-3">
@@ -74,6 +80,7 @@ export function LoginPage() {
               {busy ? t('login.submitting') : t('login.submit')}
             </button>
           </form>
+        </div>
         </div>
       </main>
     </div>

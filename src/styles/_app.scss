@@ -30,15 +30,30 @@
 .icon { flex-shrink: 0; vertical-align: -0.15em; }
 .brand { font-family: $headings-font-family; font-weight: 700; letter-spacing: 0.01em; }
 
-// Stat tiles (top of pages): a coloured left edge per tone.
-.stat-tile {
-  border-left-width: 4px;
-  &.st-good { border-left-color: $success; }
-  &.st-warn { border-left-color: $warning; }
-  &.st-bad { border-left-color: $danger; }
-  &.st-neutral { border-left-color: $secondary; }
-  .stat-value { font-family: $headings-font-family; font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+// Stat tiles: AdminLTE info-boxes, the icon square coloured by tone.
+.info-box {
+  height: 100%;
+  margin-bottom: 0;
+  .info-box-text {
+    white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal;
+    font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: $secondary;
+  }
+  .info-box-number { font-family: $headings-font-family; font-size: 1.6rem; line-height: 1.15; }
+  .info-box-icon.st-good { background: var(--st-good-bg); color: $success; }
+  .info-box-icon.st-warn { background: var(--st-warn-bg); color: $warning; }
+  .info-box-icon.st-bad { background: var(--st-bad-bg); color: $danger; }
+  .info-box-icon.st-neutral { background: var(--st-neutral-bg); color: $secondary; }
 }
+.stat-value { font-family: $headings-font-family; font-size: 1.6rem; font-weight: 700; line-height: 1.15; }
+
+// AdminLTE shell in the Suivi Terrain colours.
+.app-sidebar { background-color: $dark; }
+.app-sidebar .brand-link { text-decoration: none; }
+.app-sidebar .sidebar-menu .nav-item > .nav-link.active,
+.app-sidebar .sidebar-menu .nav-item > .nav-link.active:hover { background-color: $primary; color: #fff; }
+.app-header { background-color: #fff; }
+.app-main { background-color: $body-bg; }
+.app-content-header h1 { margin: 0; }
 
 // Native <dialog> used by Modal (focus trap, Escape); styled like a Bootstrap modal / offcanvas.
 dialog.app-dialog {

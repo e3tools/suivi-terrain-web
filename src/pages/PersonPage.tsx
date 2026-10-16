@@ -47,7 +47,7 @@ export function PersonPage() {
       </div>
 
       <div className="row g-3 mb-4">
-        <div className="col-6 col-lg-3">
+        <div className="col-12 col-sm-6 col-lg-3">
           {p.presence ? (
             <StatTile
               tone={p.presence.paused ? 'neutral' : p.presence.flagged ? 'bad' : 'good'}
@@ -68,7 +68,7 @@ export function PersonPage() {
             />
           )}
         </div>
-        <div className="col-6 col-lg-3">
+        <div className="col-12 col-sm-6 col-lg-3">
           <StatTile
             tone="good"
             label={t('person.stat.verified')}
@@ -76,7 +76,7 @@ export function PersonPage() {
             sub={p.presence ? t('person.stat.verified4w') : t('person.stat.verifiedAll')}
           />
         </div>
-        <div className="col-6 col-lg-3">
+        <div className="col-12 col-sm-6 col-lg-3">
           <StatTile
             tone={p.visits.awaiting_review ? 'warn' : 'neutral'}
             label={t('person.stat.review')}
@@ -84,7 +84,7 @@ export function PersonPage() {
             sub={t('person.stat.reviewSub', { missed: p.visits.missed })}
           />
         </div>
-        <div className="col-6 col-lg-3">
+        <div className="col-12 col-sm-6 col-lg-3">
           <StatTile
             tone="neutral"
             label={t('person.stat.total')}

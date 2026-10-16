@@ -3,6 +3,7 @@ import { api } from '../api/client';
 import type { CoordinateCapture, PendingCoordinates, ProgrammeConfig } from '../api/types';
 import { AuthImage } from '../components/AuthImage';
 import { Pill } from '../components/Pill';
+import { StatTile } from '../components/StatTile';
 import { Empty, ErrorBox, Loading, Notice } from '../components/States';
 import { formatDateTime, formatMetres, t, tn } from '../i18n';
 import { errorMessage } from '../lib/errors';
@@ -30,41 +31,43 @@ export function CoordinatesPage() {
         <>
           <div className="row g-3 mb-4">
             <div className="col-12 col-sm-6">
-              <div className={`card stat-tile h-100 ${d.count > 0 ? 'st-warn' : 'st-good'}`}>
-                <div className="card-body">
-                  <p className="stat-value mb-1">{d.count}</p>
-                  <p className="text-secondary small mb-0">{tn('coords.pendingCount', d.count)}</p>
-                </div>
-              </div>
+              <StatTile
+                tone={d.count > 0 ? 'warn' : 'good'}
+                icon="geo-alt"
+                label={tn('coords.pendingCount', d.count)}
+                value={d.count}
+              />
             </div>
             <div className="col-12 col-sm-6">
               {d.without_capture ? (
                 // Sites with nothing captured yet: nothing to confirm here until someone checks in there.
-                <div className={`card stat-tile h-100 ${d.without_capture.length > 0 ? 'st-neutral' : 'st-good'}`}>
-                  <div className="card-body">
-                    <p className="stat-value mb-1">{d.without_capture.length}</p>
-                    <p className="text-secondary small mb-1">{tn('coords.withoutCapture', d.without_capture.length)}</p>
-                    {d.without_capture.length > 0 && (
+                <StatTile
+                  tone={d.without_capture.length > 0 ? 'neutral' : 'good'}
+                  icon="question-circle"
+                  label={tn('coords.withoutCapture', d.without_capture.length)}
+                  value={d.without_capture.length}
+                  sub={
+                    d.without_capture.length > 0 && (
                       <>
-                        <p className="small mb-1">{t('coords.withoutCaptureHint')}</p>
-                        <ul className="small mb-0 ps-3">
+                        <p className="mb-1">{t('coords.withoutCaptureHint')}</p>
+                        <ul className="mb-0 ps-3">
                           {d.without_capture.map((w) => (
                             <li key={w.id}>
-                              {w.name} <span className="text-secondary">· {w.village}</span>
+                              {w.name} · {w.village}
                             </li>
                           ))}
                         </ul>
                       </>
-                    )}
-                  </div>
-                </div>
+                    )
+                  }
+                />
               ) : (
-                <div className={`card stat-tile h-100 ${d.worksites_without_coordinate > 0 ? 'st-bad' : 'st-good'}`}>
-                  <div className="card-body">
-                    <p className="stat-value mb-1">{d.worksites_without_coordinate}</p>
-                    <p className="text-secondary small mb-0">{tn('coords.withoutCoordinate', d.worksites_without_coordinate)}</p>
-                  </div>
-                </div>
+                <StatTile
+                  tone={d.worksites_without_coordinate > 0 ? 'bad' : 'good'}
+                  icon="question-circle"
+                  label={tn('coords.withoutCoordinate', d.worksites_without_coordinate)}
+                  value={d.worksites_without_coordinate}
+                />
               )}
             </div>
           </div>

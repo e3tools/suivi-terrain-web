@@ -51,7 +51,7 @@ export function WorksitePage() {
       </div>
 
       <div className="row g-3 mb-4">
-        <div className="col-6 col-lg-3">
+        <div className="col-12 col-sm-6 col-lg-3">
           <StatTile
             tone={d.visits.days_since_last_verified == null ? 'bad' : 'good'}
             label={t('worksite.stat.lastVerified')}
@@ -63,7 +63,7 @@ export function WorksitePage() {
             sub={d.visits.last_verified_at ? formatDate(d.visits.last_verified_at, 'long') : '—'}
           />
         </div>
-        <div className="col-6 col-lg-3">
+        <div className="col-12 col-sm-6 col-lg-3">
           <StatTile
             tone="good"
             label={t('worksite.stat.verified4w')}
@@ -71,7 +71,7 @@ export function WorksitePage() {
             sub={t('worksite.stat.total', { total: d.visits.total })}
           />
         </div>
-        <div className="col-6 col-lg-3">
+        <div className="col-12 col-sm-6 col-lg-3">
           <StatTile
             tone={d.visits.awaiting_review ? 'warn' : 'neutral'}
             label={t('person.stat.review')}
@@ -79,7 +79,7 @@ export function WorksitePage() {
             sub={t('worksite.stat.reviewSub')}
           />
         </div>
-        <div className="col-6 col-lg-3">
+        <div className="col-12 col-sm-6 col-lg-3">
           <StatTile
             tone={w.has_coordinate ? 'neutral' : 'warn'}
             label={t('worksite.stat.location')}

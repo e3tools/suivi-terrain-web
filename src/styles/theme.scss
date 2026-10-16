@@ -1,5 +1,5 @@
-// Bootstrap 5, themed with the Suivi Terrain tokens (spec/reference/README.md).
-// Pages use stock Bootstrap classes; app-specific bits live in the partials below.
+// AdminLTE 4 (Bootstrap 5.3), themed with the Suivi Terrain tokens (spec/reference/README.md).
+// Pages use stock Bootstrap/AdminLTE classes; app-specific bits live in the partials below.
 
 $primary: #0f6b63;
 $secondary: #4c5b58;
@@ -37,7 +37,10 @@ $link-decoration: underline;
 $enable-shadows: false;
 $min-contrast-ratio: 4.5;
 
-@import 'bootstrap/scss/bootstrap';
+$lte-sidebar-width: 260px;
+
+@import 'admin-lte/src/scss/adminlte';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
 
 // Soft status colours for badges and notices (Bootstrap "subtle" pairs, warm palette).
 :root {
