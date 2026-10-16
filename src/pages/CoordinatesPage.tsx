@@ -38,12 +38,34 @@ export function CoordinatesPage() {
               </div>
             </div>
             <div className="col-12 col-sm-6">
-              <div className={`card stat-tile h-100 ${d.worksites_without_coordinate > 0 ? 'st-bad' : 'st-good'}`}>
-                <div className="card-body">
-                  <p className="stat-value mb-1">{d.worksites_without_coordinate}</p>
-                  <p className="text-secondary small mb-0">{tn('coords.withoutCoordinate', d.worksites_without_coordinate)}</p>
+              {d.without_capture ? (
+                // Sites with nothing captured yet: nothing to confirm here until someone checks in there.
+                <div className={`card stat-tile h-100 ${d.without_capture.length > 0 ? 'st-neutral' : 'st-good'}`}>
+                  <div className="card-body">
+                    <p className="stat-value mb-1">{d.without_capture.length}</p>
+                    <p className="text-secondary small mb-1">{tn('coords.withoutCapture', d.without_capture.length)}</p>
+                    {d.without_capture.length > 0 && (
+                      <>
+                        <p className="small mb-1">{t('coords.withoutCaptureHint')}</p>
+                        <ul className="small mb-0 ps-3">
+                          {d.without_capture.map((w) => (
+                            <li key={w.id}>
+                              {w.name} <span className="text-secondary">· {w.village}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className={`card stat-tile h-100 ${d.worksites_without_coordinate > 0 ? 'st-bad' : 'st-good'}`}>
+                  <div className="card-body">
+                    <p className="stat-value mb-1">{d.worksites_without_coordinate}</p>
+                    <p className="text-secondary small mb-0">{tn('coords.withoutCoordinate', d.worksites_without_coordinate)}</p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
           {d.results.length === 0 && <Empty>{t('coords.empty')}</Empty>}

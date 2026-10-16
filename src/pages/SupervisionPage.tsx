@@ -97,10 +97,10 @@ export function SupervisionPage() {
 
       {d && (
         <div className="row g-3 mb-4">
-          <div className="col-6 col-lg-3">
+          <div className="col-6 col-lg">
           <StatTile tone="bad" label={t('team.stat.over')} value={d.stats.over_threshold} sub={t('team.stat.overSub')} />
           </div>
-          <div className="col-6 col-lg-3">
+          <div className="col-6 col-lg">
           <StatTile
             tone="warn"
             label={t('team.stat.review')}
@@ -112,7 +112,7 @@ export function SupervisionPage() {
             }
           />
           </div>
-          <div className="col-6 col-lg-3">
+          <div className="col-6 col-lg">
           <StatTile
             tone="good"
             label={t('team.stat.visited')}
@@ -122,7 +122,23 @@ export function SupervisionPage() {
             })}
           />
           </div>
-          <div className="col-6 col-lg-3">
+          {d.stats.pending_positions !== undefined && (
+            <div className="col-6 col-lg">
+              <StatTile
+                tone={d.stats.pending_positions > 0 ? 'warn' : 'good'}
+                label={t('team.stat.positions')}
+                value={d.stats.pending_positions}
+                sub={
+                  user?.role === 'sc' || user?.role === 'admin' ? (
+                    <Link to="/coordonnees">{t('team.stat.positionsSub')}</Link>
+                  ) : (
+                    t('team.stat.positionsSubView')
+                  )
+                }
+              />
+            </div>
+          )}
+          <div className="col-6 col-lg">
           <StatTile
             tone="neutral"
             label={t('team.stat.paused')}

@@ -57,6 +57,8 @@ export interface TeamPresence {
     active_worksites: number;
     paused: number;
     next_resume_on: string | null;
+    /** Sites whose captured position waits for confirmation (absent on older servers). */
+    pending_positions?: number;
   };
   rows: TeamRow[];
 }
@@ -197,6 +199,8 @@ export interface WarningPayload extends WarningSummary {
     rotation: number;
     previous_over_threshold: number | null;
   };
+  /** The week's field activity, for information only (absent on older servers). */
+  activity?: { checkins: number; checkins_verified: number; new_sites: number; pending_positions: number };
   entries: WarningEntry[];
 }
 
@@ -243,6 +247,8 @@ export interface CoordinateCapture {
 export interface PendingCoordinates {
   count: number;
   worksites_without_coordinate: number;
+  /** Active sites with no position and nothing captured yet: a check-in there creates a capture. */
+  without_capture?: { id: string; name: string; village: string }[];
   results: { worksite: WorksiteFull; captures: CoordinateCapture[]; spread_m: number }[];
 }
 

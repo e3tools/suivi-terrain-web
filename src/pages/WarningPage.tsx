@@ -162,6 +162,41 @@ export function WarningPage() {
         </>
       )}
 
+      {w?.activity && (
+        // The week's field activity, for information (DEC-6: nothing to acknowledge or act on here).
+        <section className="card mb-4" aria-labelledby="activity-heading">
+          <div className="card-header bg-white">
+            <h2 id="activity-heading" className="h5 mb-0">
+              {t(w.filtered_to_team ? 'warning.activity.titleTeam' : 'warning.activity.title')}
+            </h2>
+          </div>
+          <div className="card-body">
+            <div className="row g-3">
+              <div className="col-6 col-lg-3">
+                <p className="text-secondary small fw-semibold text-uppercase mb-1">{t('warning.activity.checkins')}</p>
+                <p className="stat-value mb-0">{w.activity.checkins}</p>
+                <p className="text-secondary small mb-0">
+                  {t('warning.activity.verified', { count: w.activity.checkins_verified })}
+                </p>
+              </div>
+              <div className="col-6 col-lg-3">
+                <p className="text-secondary small fw-semibold text-uppercase mb-1">{t('warning.activity.newSites')}</p>
+                <p className="stat-value mb-0">{w.activity.new_sites}</p>
+              </div>
+              <div className="col-6 col-lg-3">
+                <p className="text-secondary small fw-semibold text-uppercase mb-1">{t('warning.activity.positions')}</p>
+                <p className="stat-value mb-0">{w.activity.pending_positions}</p>
+                {w.activity.pending_positions > 0 && (user?.role === 'sc' || user?.role === 'admin') && (
+                  <Link className="small" to="/coordonnees">
+                    {t('warning.activity.positionsLink')}
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       <div className="alert alert-info mb-0">
         <Icon name="info" size={20} />
         <p className="mb-0 text-body">{t('warning.footer')}</p>
