@@ -37,7 +37,10 @@ must wrap inside cards (`min-w-0` on flex children); tables scroll sideways inst
 | Review, high risk, coordinates, config, baseline | `pages/*` | see `App.tsx`, `nav.ts` |
 
 Coordinates (`/coordonnees`) is open to SCs too since 2026-10-07: the server limits them to sites in
-their commune or created by their team (sub-project forms put new sites there). The visit drawer
+their commune or created by their team (sub-project forms put new sites there). It also lists the
+active sites with nothing captured yet (`without_capture`). Supervision has a "Positions à
+confirmer" tile (`stats.pending_positions`) and the weekly warning an "activity" block (check-ins,
+new sites, pending positions; information only). The visit drawer
 lists the forms saved during the visit (`Visit.forms`); review reasons include `time_unproven`
 and `form_missing` (`lib/visit.ts`).
 

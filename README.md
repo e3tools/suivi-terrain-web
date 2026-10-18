@@ -1,13 +1,14 @@
 # Suivi Terrain — web dashboard
 
-Supervision dashboard for the Worksite Visit Verification system (React + Vite + TypeScript).
-It talks to the Django REST API in `../backend` (`/api/v1/`). The UI ships in French.
+Supervision dashboard for the Worksite Visit Verification system (React + Vite + TypeScript,
+AdminLTE 4 on Bootstrap 5). It talks to the field monitoring API in e3MIS (`../e3MIS`,
+`fieldmonitoring/`, `/api/v1/`). The UI ships in French.
 
 ## Run (development)
 
 ```sh
-# 1. Backend (from the FieldMonitoring folder; PostGIS must be running)
-backend/.venv/bin/python backend/manage.py runserver 8000
+# 1. Backend (from the FieldMonitoring folder; PostGIS: cd e3MIS && docker compose up -d db)
+e3MIS/.venv/bin/python e3MIS/manage.py runserver 8000
 
 # 2. Dashboard
 cd web
@@ -50,11 +51,11 @@ blob URLs — they are never public.
 
 | Route | Screen | Roles |
 |---|---|---|
-| `/supervision` | Présence terrain — team table, stat tiles, pause dialog, review rail (SC) | SC, RdP, admin (`?supervisor=<id>` picks an SC's team) |
-| `/alerte` | Weekly warning — summary band, ranked table, week selector, export, regenerate (RdP/admin) | SC (own team), RdP, admin |
+| `/supervision` | Présence terrain — team table, stat tiles (incl. positions to confirm), pause dialog, review rail (SC) | SC, RdP, admin (`?supervisor=<id>` picks an SC's team) |
+| `/alerte` | Weekly warning — summary tiles, ranked table, week's field activity, week selector, export, regenerate (RdP/admin) | SC (own team), RdP, admin |
 | `/revue` | Unverified-visit review queue (full page) | RdP, admin |
 | `/risque-eleve` | High-risk flag approvals + history | RdP, admin |
-| `/coordonnees` | Provisional worksite coordinates to confirm | admin |
+| `/coordonnees` | Pending worksite positions to confirm or reject; sites with nothing captured yet | SC (own commune / team), admin |
 | `/configuration` | Thresholds (baseline placeholders), programme settings, audit history | admin (edit), RdP (read-only) |
 | `/reference` | Baseline histogram of days since last verified visit + CSV export | RdP, admin |
 
@@ -74,12 +75,13 @@ src/
   main.tsx            entry: fonts (@fontsource, offline), providers, router
   App.tsx             routes + role guards
   nav.ts              role-based navigation
-  styles.css          design tokens (spec/reference/README.md) and all styles
+  styles/             theme.scss (AdminLTE 4 + Bootstrap 5 with the project tokens), _app.scss,
+                      _pages-*.scss (see CLAUDE.md "Styling")
   i18n/               fr.ts (default) + en.ts dictionaries, t()/tn(), fr-FR date/number formatting
   api/                client.ts (fetch, JWT, refresh, blob/CSV download), types.ts (API shapes)
   auth/               AuthContext (session, /auth/me/, programme timezone)
   lib/                useApi hook, error messages, visit text helpers
-  components/         Layout/top bar, Pill, StatTile, Modal (native <dialog>), ReviewQueue,
+  components/         Layout (AdminLTE sidebar + header), Pill, StatTile (info-box), Modal (native <dialog>), ReviewQueue,
                       VisitDrawer, PauseDialog, AuthImage, state views
   pages/              one file per screen
 ```
