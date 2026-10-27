@@ -11,6 +11,7 @@ const fr = {
   'app.none': '—',
   'app.language': 'Langue',
   'app.logout': 'Se déconnecter',
+  'env.demo': 'DÉMO · données de test · serveur de démonstration (e3mis-demo.vercel.app)',
   'app.error.generic': 'Une erreur est survenue. Réessayez.',
   'app.error.network': 'Serveur injoignable. Vérifiez la connexion.',
   'app.error.forbidden': "Vous n'avez pas accès à cette information.",

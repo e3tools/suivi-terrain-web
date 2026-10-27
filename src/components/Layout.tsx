@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { t, useI18n } from '../i18n';
+import { IS_DEMO } from './EnvironmentBand';
 import { NAV, navFor } from '../nav';
 
 /** AdminLTE 4 shell: dark sidebar menu, top bar, content. The sidebar state lives in body classes. */
@@ -58,6 +59,11 @@ export function Layout() {
             )}
           </ul>
           <div className="d-flex flex-wrap align-items-center gap-2 ms-auto">
+            {IS_DEMO && (
+              <span className="badge text-white" style={{ background: '#C2410C' }}>
+                DÉMO
+              </span>
+            )}
             <span className="d-none d-sm-inline text-secondary small text-truncate" style={{ maxWidth: '22rem' }} title={who}>
               <i className="bi bi-person-circle me-1" aria-hidden="true" />
               {who}

@@ -12,6 +12,7 @@ const en: Record<MessageKey, string> = {
   'app.none': '—',
   'app.language': 'Language',
   'app.logout': 'Sign out',
+  'env.demo': 'DEMO · test data · demo server (e3mis-demo.vercel.app)',
   'app.error.generic': 'Something went wrong. Try again.',
   'app.error.network': 'Server unreachable. Check the connection.',
   'app.error.forbidden': 'You do not have access to this information.',

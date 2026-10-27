@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-sans/600.css';
 import './styles/theme.scss';
 import { App } from './App';
 import { AuthProvider } from './auth/AuthContext';
+import { EnvironmentBand } from './components/EnvironmentBand';
 import { I18nProvider, useI18n } from './i18n';
 
 function LangSync() {
@@ -21,6 +22,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
       <LangSync />
+      <EnvironmentBand />
       <AuthProvider>
         <BrowserRouter>
           <App />
