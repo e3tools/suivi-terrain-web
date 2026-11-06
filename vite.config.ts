@@ -6,6 +6,9 @@ export default defineConfig(({ mode }) => {
   // Dev: the Django API runs on :8000; proxy /api so the browser stays same-origin.
   const apiTarget = env.VITE_API_PROXY_TARGET || 'http://localhost:8000';
   return {
+    // Production on the government server serves the dashboard under /supervision/ next to the MIS
+    // (VITE_BASE_PATH=/supervision/, see DEPLOY_SERVER.md). Vercel builds keep the root.
+    base: env.VITE_BASE_PATH || '/',
     plugins: [react()],
     css: {
       // Bootstrap 5.3 still uses Sass @import; its own deprecation warnings are not ours to fix.

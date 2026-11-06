@@ -179,6 +179,11 @@ export function WarningPage() {
                 <p className="text-secondary small mb-0">
                   {t('warning.activity.verified', { count: w.activity.checkins_verified })}
                 </p>
+                {!!w.activity.checkins_cancelled && (
+                  <p className="text-secondary small mb-0">
+                    {t('warning.activity.cancelled', { count: w.activity.checkins_cancelled })}
+                  </p>
+                )}
               </div>
               <div className="col-12 col-sm-6 col-lg-3">
                 <p className="text-secondary small fw-semibold text-uppercase mb-1">{t('warning.activity.newSites')}</p>

@@ -19,6 +19,7 @@ const EVENTS = new Set([
   'auto_close',
   'resolve_verified',
   'resolve_missed',
+  'cancel',
 ]);
 
 /**
@@ -158,6 +159,12 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
         ))}
       </ol>
 
+      {v.state === 'cancelled' && v.cancelled_at && (
+        <p className="text-secondary mb-0">
+          {t('visit.cancelledBy', { date: formatDateTime(v.cancelled_at) })}
+          {v.cancel_note && <> — {t('app.quote', { text: v.cancel_note })}</>}
+        </p>
+      )}
       {v.awaiting_review ? (
         <ResolveForm visitId={v.id} noteRequired={mock} onResolved={onResolved} />
       ) : (
@@ -178,6 +185,7 @@ export function StatePill({ state }: { state: VisitDetail['state'] }) {
     unverified: ['warn', 'alertCircle'],
     missed: ['bad', 'x'],
     in_progress: ['neutral', 'dash'],
+    cancelled: ['neutral', 'x'],
   } as const;
   const [tone, icon] = map[state];
   return (

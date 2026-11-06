@@ -102,7 +102,7 @@ export type FieldReasonCode =
   | 'no_location_fix'
   | 'other';
 
-export type VisitState = 'in_progress' | 'verified' | 'unverified' | 'missed';
+export type VisitState = 'in_progress' | 'verified' | 'unverified' | 'missed' | 'cancelled';
 export type FlagKind = 'mock_location' | 'impossible_travel' | 'photo_reuse' | 'rotation_repeat';
 
 export interface Visit {
@@ -146,6 +146,9 @@ export interface Visit {
   resolved_by: string | null;
   resolved_at: string | null;
   resolution_note: string | null;
+  /** Cancelled by the agent at the wrong site, before check-out (Brice, 5 Nov 2026). */
+  cancelled_at?: string | null;
+  cancel_note?: string | null;
   client_captured_at: string | null;
   queued_submission: boolean;
 }
@@ -200,7 +203,13 @@ export interface WarningPayload extends WarningSummary {
     previous_over_threshold: number | null;
   };
   /** The week's field activity, for information only (absent on older servers). */
-  activity?: { checkins: number; checkins_verified: number; new_sites: number; pending_positions: number };
+  activity?: {
+    checkins: number;
+    checkins_verified: number;
+    checkins_cancelled?: number;
+    new_sites: number;
+    pending_positions: number;
+  };
   entries: WarningEntry[];
 }
 

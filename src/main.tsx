@@ -24,7 +24,7 @@ createRoot(document.getElementById('root')!).render(
       <LangSync />
       <EnvironmentBand />
       <AuthProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}>
           <App />
         </BrowserRouter>
       </AuthProvider>
