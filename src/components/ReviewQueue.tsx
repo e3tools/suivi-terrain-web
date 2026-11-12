@@ -98,6 +98,7 @@ function ReviewCard({
       onResolved(v.id, resolution);
     } catch (err) {
       setError(resolveError(err));
+    } finally {
       setBusy(null);
     }
   };

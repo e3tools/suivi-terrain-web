@@ -97,7 +97,9 @@ async function rawFetch(path: string, init: RequestInit = {}, retry = true): Pro
   headers.set('Accept-Language', document.documentElement.lang || 'fr');
   let res: Response;
   try {
-    res = await fetch(`${API}${path}`, { ...init, headers });
+    // Never a cached answer: a proxy in front of the server once kept GET answers for minutes,
+    // so a list reloaded after a decision still showed it (field test, 10 Nov).
+    res = await fetch(`${API}${path}`, { cache: 'no-store', ...init, headers });
   } catch {
     throw new NetworkError('network');
   }
@@ -127,7 +129,8 @@ export const api = {
 
 /** Fetch a binary resource with the Authorization header (photos are never public). */
 export async function fetchBlob(path: string): Promise<Blob> {
-  const res = await rawFetch(path);
+  // Photos never change: the browser may keep them (the server marks them private).
+  const res = await rawFetch(path, { cache: 'default' });
   if (!res.ok) throw new ApiError(res.status, null);
   return res.blob();
 }

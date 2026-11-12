@@ -228,6 +228,7 @@ function ResolveForm({
       onResolved(resolution);
     } catch (err) {
       setError(resolveError(err));
+    } finally {
       setBusy(null);
     }
   };

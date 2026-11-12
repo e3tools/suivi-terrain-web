@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { api } from '../api/client';
 import type { CoordinateCapture, PendingCoordinates, ProgrammeConfig } from '../api/types';
 import { AuthImage } from '../components/AuthImage';
@@ -14,7 +14,18 @@ export function CoordinatesPage() {
   const pending = useApi<PendingCoordinates>('/coordinates/pending/');
   const config = useApi<ProgrammeConfig>('/config/programme/');
   const [notice, setNotice] = useState('');
-  const d = pending.data;
+  // Positions decided on this page stay off the list even if a reload answers with old data
+  // (field test, 10 Nov: a proxy served the list from before the decision).
+  const [decided, setDecided] = useState<string[]>([]);
+  const d = useMemo(() => {
+    const raw = pending.data;
+    if (!raw) return raw;
+    const results = raw.results
+      .filter((r) => !decided.includes(r.worksite.id))
+      .map((r) => ({ ...r, captures: r.captures.filter((c) => !decided.includes(c.id)) }))
+      .filter((r) => r.captures.length > 0);
+    return { ...raw, results, count: results.length };
+  }, [pending.data, decided]);
 
   return (
     <div>
@@ -106,6 +117,8 @@ export function CoordinatesPage() {
                             c={c}
                             onDone={(confirmed) => {
                               if (confirmed) setNotice(t('coords.confirmed', { name: g.worksite.name }));
+                              // A confirmed position settles the whole site; a rejected one only itself.
+                              setDecided((ids) => [...ids, confirmed ? g.worksite.id : c.id]);
                               pending.reload();
                             }}
                           />
@@ -134,6 +147,7 @@ function Capture({ c, onDone }: { c: CoordinateCapture; onDone: (confirmed: bool
       onDone(decision === 'confirm');
     } catch (err) {
       setError(errorMessage(err));
+    } finally {
       setBusy(null);
     }
   };
