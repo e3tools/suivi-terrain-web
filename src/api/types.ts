@@ -129,6 +129,8 @@ export interface Visit {
   checkout: { lat: number; lng: number } | null;
   is_mock_location: boolean;
   has_photo: boolean;
+  /** The agent's selfie on the site (app builds from Dec 2026). */
+  has_selfie?: boolean;
   auto_closed: boolean;
   status: {
     works_progress: 'on_schedule' | 'minor_delay' | 'stopped';

@@ -127,7 +127,24 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
       )}
 
       <h3 className="mt-4 mb-2">{t('visit.photo')}</h3>
-      <VisitPhoto visitId={v.id} hasPhoto={v.has_photo} alt={t('visit.photoAlt', { name: v.user.full_name, worksite: v.worksite.name })} />
+      {v.has_selfie ? (
+        <div className="row g-2">
+          <figure className="col-6 mb-0">
+            <AuthImage
+              className="img-fluid rounded border"
+              path={`/visits/${v.id}/selfie/`}
+              alt={t('visit.selfieAlt', { name: v.user.full_name, worksite: v.worksite.name })}
+            />
+            <figcaption className="small text-secondary mt-1">{t('visit.selfie')}</figcaption>
+          </figure>
+          <figure className="col-6 mb-0">
+            <VisitPhoto visitId={v.id} hasPhoto={v.has_photo} alt={t('visit.photoAlt', { name: v.user.full_name, worksite: v.worksite.name })} />
+            <figcaption className="small text-secondary mt-1">{t('visit.sitePhoto')}</figcaption>
+          </figure>
+        </div>
+      ) : (
+        <VisitPhoto visitId={v.id} hasPhoto={v.has_photo} alt={t('visit.photoAlt', { name: v.user.full_name, worksite: v.worksite.name })} />
+      )}
 
       <h3 className="mt-4 mb-2">{t('visit.flags')}</h3>
       {v.flags.length === 0 ? (
