@@ -8,7 +8,7 @@ CORS or cookies.
 ## 1. Build (on any machine with Node 20+)
 
 ```bash
-git clone git@github.com:leonardogutierrezh/suivi-terrain-web.git
+git clone git@github.com:e3tools/suivi-terrain-web.git
 cd suivi-terrain-web
 npm ci
 VITE_BASE_PATH=/supervision/ npm run build
