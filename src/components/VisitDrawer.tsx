@@ -3,6 +3,7 @@ import { api } from '../api/client';
 import { AuthImage } from './AuthImage';
 import type { MessageKey } from '../i18n';
 import type { VisitDetail } from '../api/types';
+import { canDecide, useAuth } from '../auth/AuthContext';
 import { formatDateTime, formatDuration, formatMetres, t } from '../i18n';
 import { useApi } from '../lib/useApi';
 import { failureText, isMock, reasonText } from '../lib/visit';
@@ -47,6 +48,8 @@ export function VisitDrawer({
 }
 
 function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resolution) => void }) {
+  const { user } = useAuth();
+  const decides = canDecide(user?.role);
   const mock = isMock(v);
   return (
     <div>
@@ -153,14 +156,18 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
         <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
           {v.flags.map((f, i) => (
             <li key={i} className="d-flex flex-wrap align-items-center gap-2">
-              <Pill tone={f.kind === 'mock_location' ? 'bad' : 'warn'} icon="alert">
+              <Pill tone={f.kind === 'mock_location' ? 'bad' : DEVICE_FLAGS.has(f.kind) ? 'neutral' : 'warn'} icon={DEVICE_FLAGS.has(f.kind) ? 'info' : 'alert'}>
                 {t(`visit.flag.${f.kind}`)}
               </Pill>
+              {f.kind === 'device_shared' && sharedWith(f.detail) && (
+                <span className="small">{t('visit.deviceSharedWith', { names: sharedWith(f.detail) })}</span>
+              )}
               <span className="text-secondary small">{formatDateTime(f.raised_at)}</span>
             </li>
           ))}
         </ul>
       )}
+      {v.flags.some((f) => DEVICE_FLAGS.has(f.kind)) && <p className="text-secondary small mt-2 mb-0">{t('visit.deviceNote')}</p>}
 
       <h3 className="mt-4 mb-2">{t('visit.timeline')}</h3>
       <ol className="list-unstyled border-start border-2 ps-3 d-flex flex-column gap-2 mb-4">
@@ -182,8 +189,9 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
           {v.cancel_note && <> — {t('app.quote', { text: v.cancel_note })}</>}
         </p>
       )}
+      {v.awaiting_review && !decides && <p className="text-secondary mb-0">{t('review.readOnly')}</p>}
       {v.awaiting_review ? (
-        <ResolveForm visitId={v.id} noteRequired={mock} onResolved={onResolved} />
+        decides && <ResolveForm visitId={v.id} noteRequired={mock} onResolved={onResolved} />
       ) : (
         v.resolved_by && (
           <p className="text-secondary mb-0">
@@ -194,6 +202,13 @@ function VisitBody({ v, onResolved }: { v: VisitDetail; onResolved: (r: Resoluti
       )}
     </div>
   );
+}
+
+// The phone identifier is information for the reviewer: it never changes a visit's state.
+const DEVICE_FLAGS = new Set(['device_changed', 'device_shared']);
+function sharedWith(detail: Record<string, unknown>): string {
+  const users = Array.isArray(detail.users) ? (detail.users as { full_name?: string }[]) : [];
+  return users.map((u) => u.full_name).filter(Boolean).join(', ');
 }
 
 export function StatePill({ state }: { state: VisitDetail['state'] }) {

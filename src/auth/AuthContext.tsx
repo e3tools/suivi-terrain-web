@@ -70,6 +70,19 @@ export function useAuth(): AuthValue {
 
 // Role capabilities for the dashboard. The backend enforces the same rules; this only shapes the UI.
 export const SUPERVISORS: Role[] = ['sc', 'rdp', 'admin'];
-export const FIELD_ROLES: Role[] = ['ft', 'fc', 'regional_specialist', 'national_specialist'];
+export const FIELD_ROLES: Role[] = ['ft', 'fc'];
+/**
+ * Departmental (regional specialist) and national teams read supervision since Dec 2026: the
+ * server limits the regional specialist to their département; the national level sees everything.
+ */
+export const isSpecialist = (r: Role | undefined) => r === 'regional_specialist' || r === 'national_specialist';
+/** Several SC teams on one screen. */
+export const seesSeveralTeams = (r: Role | undefined) => isRdpOrAdmin(r) || isSpecialist(r);
+/** BR-10 (amended): the national level reads only; the server decides case by case for the others. */
+export const canDecide = (r: Role | undefined) => !!r && r !== 'national_specialist';
+/** Positions: the SC of the commune, the departmental level in its département, or an admin. */
+export const canConfirmPositions = (r: Role | undefined) => r === 'sc' || r === 'regional_specialist' || r === 'admin';
+/** Pauses stay with the SC, the RdP and the admin. */
+export const canPause = (r: Role | undefined) => r === 'sc' || isRdpOrAdmin(r);
 export const isRdpOrAdmin = (r: Role | undefined) => r === 'rdp' || r === 'admin';
 export const isAdmin = (r: Role | undefined) => r === 'admin';

@@ -43,6 +43,9 @@ export interface TeamRow {
   short_visits_4w: number;
   awaiting_review: number;
   status: TeamStatus;
+  /** Absent on older servers. */
+  commune?: string | null;
+  supervisor?: string | null;
 }
 
 export interface TeamPresence {
@@ -103,11 +106,18 @@ export type FieldReasonCode =
   | 'other';
 
 export type VisitState = 'in_progress' | 'verified' | 'unverified' | 'missed' | 'cancelled';
-export type FlagKind = 'mock_location' | 'impossible_travel' | 'photo_reuse' | 'rotation_repeat';
+export type FlagKind = 'mock_location' | 'impossible_travel' | 'photo_reuse' | 'rotation_repeat' | 'device_changed' | 'device_shared';
 
 export interface Visit {
   id: string;
-  user: { id: string; full_name: string; role: Role; device_class: DeviceClass };
+  user: {
+    id: string;
+    full_name: string;
+    role: Role;
+    device_class: DeviceClass;
+    commune?: string | null;
+    supervisor?: string | null;
+  };
   worksite: {
     id: string;
     name: string;
@@ -198,6 +208,8 @@ export interface WarningSummary {
 
 export interface WarningPayload extends WarningSummary {
   filtered_to_team: boolean;
+  /** A regional specialist reads the list of their département. */
+  filtered_to_region?: boolean;
   summary: {
     over_threshold: number;
     quota_at_risk: number;

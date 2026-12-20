@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, downloadFile } from '../api/client';
 import type { WarningEntry, WarningPayload, WarningSummary } from '../api/types';
-import { isRdpOrAdmin, useAuth } from '../auth/AuthContext';
+import { canConfirmPositions, isRdpOrAdmin, useAuth } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
 import { StatTile } from '../components/StatTile';
 import { Empty, ErrorBox, Loading, Notice } from '../components/States';
@@ -76,7 +76,7 @@ export function WarningPage() {
                 period: formatDateRange(w.period_start, w.period_end),
                 generated: formatDateTime(w.generated_at),
               })}{' '}
-              · {w.filtered_to_team ? t('warning.subtitleSc') : t('warning.subtitleRdp')}
+              · {w.filtered_to_region ? t('warning.subtitleRegion') : w.filtered_to_team ? t('warning.subtitleSc') : t('warning.subtitleRdp')}
             </p>
           )}
         </div>
@@ -192,7 +192,7 @@ export function WarningPage() {
               <div className="col-12 col-sm-6 col-lg-3">
                 <p className="text-secondary small fw-semibold text-uppercase mb-1">{t('warning.activity.positions')}</p>
                 <p className="stat-value mb-0">{w.activity.pending_positions}</p>
-                {w.activity.pending_positions > 0 && (user?.role === 'sc' || user?.role === 'admin') && (
+                {w.activity.pending_positions > 0 && canConfirmPositions(user?.role) && (
                   <Link className="small" to="/coordonnees">
                     {t('warning.activity.positionsLink')}
                   </Link>

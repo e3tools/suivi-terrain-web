@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { ProgrammeConfig, Role, TeamPresence, TeamRow } from '../api/types';
-import { isRdpOrAdmin, useAuth } from '../auth/AuthContext';
+import { canConfirmPositions, canPause, seesSeveralTeams, useAuth } from '../auth/AuthContext';
 import { Pill } from '../components/Pill';
 import { PauseDialog } from '../components/PauseDialog';
 import { ReviewQueue } from '../components/ReviewQueue';
@@ -20,7 +20,8 @@ function reviewAge(oldest: string | null): string | null {
 
 export function SupervisionPage() {
   const { user } = useAuth();
-  const wide = isRdpOrAdmin(user?.role);
+  const wide = seesSeveralTeams(user?.role);
+  const pauses = canPause(user?.role);
   const [params, setParams] = useSearchParams();
   const supervisor = wide ? params.get('supervisor') : null;
 
@@ -129,7 +130,7 @@ export function SupervisionPage() {
                 label={t('team.stat.positions')}
                 value={d.stats.pending_positions}
                 sub={
-                  user?.role === 'sc' || user?.role === 'admin' ? (
+                  canConfirmPositions(user?.role) ? (
                     <Link to="/coordonnees">{t('team.stat.positionsSub')}</Link>
                   ) : (
                     t('team.stat.positionsSubView')
@@ -176,6 +177,7 @@ export function SupervisionPage() {
                       <th scope="col" className="text-end">
                         <abbr title={t('team.col.onSiteLong')}>{t('team.col.onSite')}</abbr>
                       </th>
+                      {wide && <th scope="col">{t('team.col.commune')}</th>}
                       <th scope="col">{t('team.col.status')}</th>
                       <th scope="col">
                         <span className="visually-hidden">{t('team.col.actions')}</span>
@@ -212,18 +214,24 @@ export function SupervisionPage() {
                             </span>
                           )}
                         </td>
+                        {wide && (
+                          <td>
+                            {r.commune ?? t('app.none')}
+                            {r.supervisor && <span className="d-block small text-secondary">{t('team.supervisedBy', { name: r.supervisor })}</span>}
+                          </td>
+                        )}
                         <td>
                           <StatusPill row={r} />
                         </td>
                         <td className="text-end">
-                          <button
+                          {pauses && <button
                             type="button"
                             className="btn btn-outline-secondary btn-sm"
                             onClick={() => setPausing(r)}
                             aria-label={t('team.pauseFor', { name: r.full_name })}
                           >
                             {t('team.pause')}
-                          </button>
+                          </button>}
                         </td>
                       </tr>
                     ))}

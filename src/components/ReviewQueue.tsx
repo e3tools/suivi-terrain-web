@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { Visit } from '../api/types';
+import { canDecide, seesSeveralTeams, useAuth } from '../auth/AuthContext';
 import { formatDateTime, t } from '../i18n';
 import { errorMessage } from '../lib/errors';
 import { useApi } from '../lib/useApi';
@@ -85,6 +86,9 @@ function ReviewCard({
   onResolved: (id: string, r: Resolution) => void;
   onOpen: () => void;
 }) {
+  const { user } = useAuth();
+  const decides = canDecide(user?.role);
+  const wide = seesSeveralTeams(user?.role);
   const [busy, setBusy] = useState<Resolution | null>(null);
   const [error, setError] = useState('');
   const mock = isMock(v);
@@ -112,6 +116,12 @@ function ReviewCard({
       <p className="text-secondary mb-0">
         {v.worksite.name} · {v.worksite.village.name}
       </p>
+      {wide && v.user.commune && (
+        <p className="text-secondary small mb-0">
+          {v.user.commune}
+          {v.user.supervisor && <> · {t('team.supervisedBy', { name: v.user.supervisor })}</>}
+        </p>
+      )}
       <p className="text-secondary small mb-0">{t('review.checkedIn', { date: formatDateTime(v.checked_in_at) })}</p>
       <p className={`mt-1 mb-0 ${mock ? 'text-danger' : 'text-warning'}`}>
         <Icon name={mock ? 'alert' : 'alertCircle'} size={15} /> {failureText(v)}
@@ -136,7 +146,7 @@ function ReviewCard({
           {error}
         </p>
       )}
-      {mock ? (
+      {mock || !decides ? (
         <div className="mt-2">
           <button type="button" className="btn btn-outline-secondary w-100" onClick={onOpen}>
             {t('review.openCase')}

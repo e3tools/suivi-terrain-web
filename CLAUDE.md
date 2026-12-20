@@ -1,6 +1,10 @@
 # Suivi Terrain — supervision dashboard (React + Vite + TypeScript)
 
-For SCs (their team), the RdP (everything) and admins. Live at https://suivi-terrain-web.vercel.app.
+For SCs (their team), the departmental level (regional specialist: their département, may decide
+reviews and confirm positions when the SC is absent, BR-10 amended Dec 2026), the national
+specialist (everything, read-only), the RdP (everything) and admins. Role helpers live in
+`auth/AuthContext.tsx` (`seesSeveralTeams`, `canDecide`, `canConfirmPositions`, `canPause`).
+Phone flags (`device_changed`, `device_shared`) are information only. Live at https://suivi-terrain-web.vercel.app.
 Backend: the field monitoring API in e3MIS (`e3tools/e3MIS`, `fieldmonitoring/`), demo at https://e3mis-demo.vercel.app. The spec pack is in the local workspace (`../spec/`); screens
 follow `../spec/docs/05-ux-flows.md` and the reference images in `../spec/reference/`.
 

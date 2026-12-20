@@ -17,6 +17,8 @@ import { SupervisionPage } from './pages/SupervisionPage';
 import { WarningPage } from './pages/WarningPage';
 import { WorksitePage } from './pages/WorksitePage';
 
+const WIDE: Role[] = ['sc', 'regional_specialist', 'national_specialist', 'rdp', 'admin'];
+
 function Guard({ roles, children }: { roles: Role[]; children: React.ReactNode }) {
   const { user } = useAuth();
   if (!user || !roles.includes(user.role)) return <Navigate to="/" replace />;
@@ -34,13 +36,13 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Navigate to={home} replace />} />
-        <Route path="supervision" element={<Guard roles={['sc', 'rdp', 'admin']}><SupervisionPage /></Guard>} />
-        <Route path="equipe/:userId" element={<Guard roles={['sc', 'rdp', 'admin']}><PersonPage /></Guard>} />
-        <Route path="chantiers/:worksiteId" element={<Guard roles={['sc', 'rdp', 'admin']}><WorksitePage /></Guard>} />
-        <Route path="alerte" element={<Guard roles={['sc', 'rdp', 'admin']}><WarningPage /></Guard>} />
-        <Route path="revue" element={<Guard roles={['rdp', 'admin']}><ReviewPage /></Guard>} />
+        <Route path="supervision" element={<Guard roles={WIDE}><SupervisionPage /></Guard>} />
+        <Route path="equipe/:userId" element={<Guard roles={WIDE}><PersonPage /></Guard>} />
+        <Route path="chantiers/:worksiteId" element={<Guard roles={WIDE}><WorksitePage /></Guard>} />
+        <Route path="alerte" element={<Guard roles={WIDE}><WarningPage /></Guard>} />
+        <Route path="revue" element={<Guard roles={['regional_specialist', 'national_specialist', 'rdp', 'admin']}><ReviewPage /></Guard>} />
         <Route path="risque-eleve" element={<Guard roles={['rdp', 'admin']}><HighRiskPage /></Guard>} />
-        <Route path="coordonnees" element={<Guard roles={['sc', 'admin']}><CoordinatesPage /></Guard>} />
+        <Route path="coordonnees" element={<Guard roles={['sc', 'regional_specialist', 'admin']}><CoordinatesPage /></Guard>} />
         <Route path="configuration" element={<Guard roles={['rdp', 'admin']}><ConfigPage /></Guard>} />
         <Route path="reference" element={<Guard roles={['rdp', 'admin']}><BaselinePage /></Guard>} />
         <Route path="*" element={<NotFoundPage />} />
